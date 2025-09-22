@@ -189,19 +189,25 @@ export default function DataPembelianKredit({
             <SearchableSelect
               onChange={(e) => setKodeBarang(e)}
               options={options}
-              className="mt-1"
+              className="mt-1 text-white"
               placeholder="Pilih Nama Barang"
+              classDropdown="bg-gray-900"
+              classSpan="text-white"
             />
           </div>
           {/* Input Alamat */}
           <div className="mb-5 text-left">
             <label>Stok Barang Saat Ini</label>
-            <Input value={stok} className="mt-1" disabled />
+            <Input value={stok} className="mt-1 text-white" disabled />
           </div>
           {/* Input Kota */}
           <div className="mb-5 text-left">
             <label>Harga Barang Satuan</label>
-            <Input value={formatRupiah(harga)} className="mt-1" disabled />
+            <Input
+              value={formatRupiah(harga)}
+              className="mt-1 text-white"
+              disabled
+            />
           </div>
           {/* Input Syarat Bayar */}
           <div className="mb-5 text-left">
@@ -209,13 +215,18 @@ export default function DataPembelianKredit({
             <Input
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
-              className="mt-1"
+              className="mt-1 text-white"
+              placeholder="Isi Jumlah Barang yang ingin dibeli"
             />
           </div>
           {/* Input Telepon */}
           <div className="mb-5 text-left">
             <label>Total Harga</label>
-            <Input value={formatRupiah(tot_hrg)} disabled className="mt-1" />
+            <Input
+              value={formatRupiah(tot_hrg)}
+              disabled
+              className="mt-1 text-white"
+            />
           </div>
 
           {/* ... tambahkan field lainnya */}
@@ -376,7 +387,7 @@ export default function DataPembelianKredit({
   return (
     <div className="flex flex-col">
       <div
-        className={clsx("mb-5 w-full text-white", {
+        className={clsx("mb-5 w-full text-black dark:text-white", {
           flex: tanggal && namaCustomer,
           hidden: !tanggal || !namaCustomer,
         })}
@@ -432,43 +443,43 @@ export default function DataPembelianKredit({
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     No
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Brg
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nama Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Jumlah
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Total
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -479,13 +490,13 @@ export default function DataPembelianKredit({
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {pembelianItems.items.map((order, index) => (
                   <TableRow key={index}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {index + 1}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kode_produk}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {
                         // menampilkan nama produk dari kode produk
                         produk.find(
@@ -493,10 +504,10 @@ export default function DataPembelianKredit({
                         )?.nama_produk
                       }
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.qty}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp.{" "}
                       {
                         // menampilkan harga produk dari kode produk
@@ -509,7 +520,7 @@ export default function DataPembelianKredit({
                         )
                       }
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp.{" "}
                       {
                         // menghitung total harga
@@ -565,10 +576,10 @@ export default function DataPembelianKredit({
             Simpan Data
           </Button>
         </div>
-        <div className="flex gap-x-10 text-gray-400">
+        <div className="flex gap-x-10 text-black dark:text-gray-400">
           <div className="flex gap-x-3">
             <p>Jumlah Item</p>
-            <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
+            <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {
                 // menampilkan total jumlah barang
                 pembelianItems.items.reduce(
@@ -580,7 +591,7 @@ export default function DataPembelianKredit({
           </div>
           <div className="flex gap-x-3">
             <p>Total</p>
-            <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
+            <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}
               Rp.{" "}
               {formatRupiah(

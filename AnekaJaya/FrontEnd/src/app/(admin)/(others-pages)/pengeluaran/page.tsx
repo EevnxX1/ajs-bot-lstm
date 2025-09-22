@@ -15,7 +15,7 @@ export default function PengeluaranLain() {
       </ComponentCard>
       <ComponentCard title="More Options" className="mt-5">
         <div className="flex gap-x-5">
-          <Link href={"/pembelian/laporan"}>
+          <Link href={"/pengeluaran/info"}>
             <Button size="md">Data Pengeluaran</Button>
           </Link>
           <Link href={"/pembelian/ReturPembelian"}>

@@ -180,6 +180,7 @@ export default function DataPenjualanCash() {
               options={options}
               className="mt-1"
               placeholder="Pilih Barang"
+              classDropdown="dark:bg-gray-900 bg-gray-950"
             />
           </div>
           <div className="mb-5 text-left">
@@ -187,7 +188,7 @@ export default function DataPenjualanCash() {
             <Input
               value={qty}
               onChange={(e) => setQty(e.target.value)}
-              className="mt-1"
+              className="mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
@@ -197,18 +198,26 @@ export default function DataPenjualanCash() {
                 value={diskon}
                 type="number"
                 onChange={(e) => setDiskon(e.target.value)}
-                className="mt-1"
+                className="mt-1 text-white"
               />
               <span className="text-2xl">%</span>
             </div>
           </div>
           <div className="mb-5 text-left">
             <label>Harga Barang</label>
-            <Input value={formatRupiah(harga)} className="mt-1" disabled />
+            <Input
+              value={formatRupiah(harga)}
+              className="mt-1 text-white"
+              disabled
+            />
           </div>
           <div className="mb-5 text-left">
             <label>Total Harga</label>
-            <Input value={formatRupiah(total)} className="mt-1" disabled />
+            <Input
+              value={formatRupiah(total)}
+              className="mt-1 text-white"
+              disabled
+            />
           </div>
           {/* Tombol Create dan Batal */}
           <div className="flex justify-end gap-2">
@@ -232,6 +241,7 @@ export default function DataPenjualanCash() {
     }
 
     // Tampilkan modal SweetAlert2 dengan form create di dalamnya
+    const mode = localStorage.getItem("theme");
     await MySwal.fire({
       title: "Tambah Barang",
       html: <CreateForm />,
@@ -239,7 +249,14 @@ export default function DataPenjualanCash() {
       showCancelButton: false,
       background: "#23272a",
       color: "#fff",
-      didOpen: () => {},
+      didOpen: (dialog) => {
+        // Tambahkan kelas pada elemen kontainer berdasarkan mode yang dipilih
+        if (mode === "dark") {
+          dialog.classList.add("dark", "bg-gray-400");
+        } else {
+          dialog.classList.add("bg-white");
+        }
+      },
       willClose: () => {},
     });
 
@@ -395,69 +412,71 @@ export default function DataPenjualanCash() {
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between gap-x-5">
         <Button onClick={handleCreate}>Tambah Barang +</Button>
-        <div className="flex items-center gap-x-2 text-gray-400">
+        <div className="flex items-center gap-x-2 text-black dark:text-gray-400">
           <label className="text-lg">Tanggal</label>
           <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3 text-lg">
             {dataPembelian.tanggal}
           </div>
         </div>
       </div>
-      <div className="mb-5 flex justify-end gap-x-10 rounded-sm border border-white/[0.03] bg-white/[0.03] px-5 py-5 text-5xl text-gray-400">
-        <span>Total :</span>
-        <div>Rp. {formatRupiah(String(totalHarga))}</div>
+      <div className="mb-5 flex justify-between gap-x-10 rounded-sm border border-black/20 bg-gray-100 px-5 py-5 text-5xl text-gray-400 dark:border-white/[0.03] dark:bg-white/[0.03]">
+        <span className="text-black dark:text-gray-400">Total :</span>
+        <div className="text-green-500 dark:text-gray-400">
+          Rp. {formatRupiah(String(totalHarga))}
+        </div>
       </div>
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
+      <div className="overflow-hidden rounded-xl border border-black/20 bg-gray-100 dark:border-white/[0.05] dark:bg-white/[0.03]">
         <div className="max-w-full overflow-x-auto">
           <div className="min-w-[800px]">
             <Table>
               {/* Table Header */}
-              <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
+              <TableHeader className="border-b border-black/20 dark:border-white/[0.05]">
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     No
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nama Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Jumlah
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Diskon
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Sub. Total
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -470,45 +489,45 @@ export default function DataPenjualanCash() {
                 dataPembelian.items.length === 0 ? (
                   <TableBody>
                     <TableRow>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
                     </TableRow>
                   </TableBody>
                 ) : (
                   // jika data sudah ada
-                  <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+                  <TableBody className="divide-y divide-black/20 dark:divide-white/[0.05]">
                     {dataPembelian.items.map((order, index) => (
                       <TableRow key={index}>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {index + 1}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.kode_produk}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {
                             produk.find(
                               (item) => item.kode_produk === order.kode_produk,
                             )?.nama_produk
                           }
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           Rp.{" "}
                           {formatRupiah(
                             String(
@@ -519,13 +538,13 @@ export default function DataPenjualanCash() {
                             ),
                           )}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.qty}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.diskon}%
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           Rp.{" "}
                           {formatRupiah(
                             String(
@@ -561,39 +580,39 @@ export default function DataPenjualanCash() {
         </div>
       </div>
       <div className="mt-5 flex items-center justify-end">
-        <div className="flex w-[550px] flex-col gap-y-5 text-gray-400">
+        <div className="flex w-[550px] flex-col gap-y-5 dark:text-gray-400">
           <div className="flex w-full items-center justify-between gap-x-3 text-xl">
             <p>Total Belanja</p>
             <div className="flex items-center gap-x-2">
-              <span>Rp.</span>
+              <span className="text-blue-600 dark:text-gray-400">Rp.</span>
               <input
                 value={formatRupiah(totalHarga)}
                 disabled
-                className="rounded-sm border border-white/[0.10] bg-white/[0.03] px-3 py-2"
+                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>
           <div className="flex w-full items-center justify-between gap-x-3 text-xl">
             <p>Total Bayar</p>
             <div className="flex items-center gap-x-2">
-              <span>Rp.</span>
+              <span className="text-blue-600 dark:text-gray-400">Rp.</span>
               <input
                 value={formatRupiah(totalBayar)}
                 onChange={(e) =>
                   setTotalBayar(e.target.value.replace(/\D/g, ""))
                 }
-                className="active:border-brand-500 focus:border-brand-500 dark:focus:border-brand-500 rounded-sm border border-white/[0.10] bg-white/[0.03] px-3 py-2 focus:outline-none dark:border-white/[0.10] dark:bg-white/[0.03]"
+                className="active:border-brand-500 focus:border-brand-500 dark:focus:border-brand-500 rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 focus:outline-none dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>
           <div className="flex w-full items-center justify-between gap-x-3 text-xl">
             <p>Total Pengembalian</p>
             <div className="flex items-center gap-x-2">
-              <span>Rp.</span>
+              <span className="text-blue-600 dark:text-gray-400">Rp.</span>
               <input
                 value={formatRupiah(totalKembalian)}
                 disabled
-                className="rounded-sm border border-white/[0.10] bg-white/[0.03] px-3 py-2"
+                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>

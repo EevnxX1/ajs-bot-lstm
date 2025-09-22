@@ -108,7 +108,6 @@ export default function Pembelian() {
     const now = new Date();
     const formatted = now.toISOString().split("T")[0]; // Format: YYYY-MM-DD
     setTanggal(formatted);
-    setJatuhTempo(formatted);
   }, []);
 
   // jika supplier sudah di pilih get nama supplier dan saldo hutangnya
@@ -146,7 +145,7 @@ export default function Pembelian() {
   // tanggal jatuh tempo bertambah harinya sesuai jumlah termin
   useEffect(() => {
     if (termin !== "") {
-      const now = new Date();
+      const now = new Date(tanggal);
       now.setDate(now.getDate() + parseInt(termin));
       const formatted = now.toISOString().split("T")[0]; // Format: YYYY-MM-DD
       setJatuhTempo(formatted);
@@ -188,7 +187,8 @@ export default function Pembelian() {
                 onChange={(e) => {
                   setkodeSupplier(e);
                 }}
-                className="dark:bg-dark-900"
+                classSpan="text-white"
+                classDropdown="bg-white dark:bg-gray-900 bg-white"
               />
             </div>
             <div className="w-[28%]">

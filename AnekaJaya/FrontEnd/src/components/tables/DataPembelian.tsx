@@ -196,6 +196,7 @@ export default function DataPembelian({
               options={options}
               className="mt-1"
               placeholder="Pilih Nama Barang"
+              classDropdown="bg-gray-900 text-white"
             />
           </div>
           <div className="mb-5 text-left">

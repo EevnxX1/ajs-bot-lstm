@@ -52,6 +52,202 @@ async function fetchKategoriOptions(token: string) {
 }
 // Fetch kategori options for Select
 
+// handleCreate
+const handleCreate = async () => {
+  // Ambil token autentikasi dari localStorage
+  const token = localStorage.getItem("token") || "";
+  // Ambil daftar kategori dari API untuk select kategori
+  const kategoriOptions = await fetchKategoriOptions(token);
+
+  // Promise untuk menunggu hasil dari modal create (apakah user klik Create/Batal)
+  let resolvePromise: (value: boolean) => void;
+  const modalPromise = new Promise<boolean>((resolve) => {
+    resolvePromise = resolve;
+  });
+
+  // Komponen form create yang akan ditampilkan di dalam modal SweetAlert2
+  function CreateForm() {
+    // State lokal untuk setiap input di modal
+    const [namaProduk, setNamaProduk] = useState("");
+    const [kodeKategori, setKodeKategori] = useState("");
+    const [satuan, setSatuan] = useState("");
+    const [stok, setStok] = useState("");
+    const [hargaCustomer, setHargaCustomer] = useState("");
+    const [hargaSupplier, setHargaSupplier] = useState("");
+
+    // Format Rupiah pada saat penginputan
+    function formatRupiah(value: string | number) {
+      const numberString = value.toString().replace(/\D/g, "");
+      return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // Return JSX form create yang akan muncul di modal
+    return (
+      <div>
+        <div className="mb-5 text-left">
+          <label>Nama Barang</label>
+          <Input
+            value={namaProduk}
+            onChange={(e) => setNamaProduk(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukkan Nama Barang"
+          />
+        </div>
+        {/* Select Kategori dengan fitur search */}
+        <div className="mb-5 text-left">
+          <label>Kategori</label>
+          <SearchableSelect
+            options={kategoriOptions}
+            defaultValue={kodeKategori}
+            onChange={(val) => setKodeKategori(val)}
+            className="mt-1"
+            classDropdown="bg-gray-900 text-white"
+          />
+        </div>
+        {/* Select Satuan */}
+        <div className="mb-5 text-left">
+          <label>Satuan</label>
+          <Select
+            options={[
+              { value: "PCS", label: "PCS" },
+              { value: "UNIT", label: "UNIT" },
+              { value: "RIM", label: "RIM" },
+            ]}
+            defaultValue={satuan}
+            onChange={(val) => setSatuan(val)}
+            className="mt-1 text-white"
+          />
+        </div>
+        {/* Input Stok */}
+        <div className="mb-5 text-left">
+          <label>Stok</label>
+          <Input
+            value={stok}
+            onChange={(e) => setStok(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukkan Stok"
+          />
+        </div>
+        {/* Input Harga Customer dengan format rupiah */}
+        <div className="mb-5 text-left">
+          <label>Harga Customer</label>
+          <Input
+            value={formatRupiah(hargaCustomer)}
+            onChange={(e) =>
+              setHargaCustomer(e.target.value.replace(/\D/g, ""))
+            }
+            className="mt-1 text-white"
+            placeholder="Masukkan Nominal Harga Customer"
+          />
+        </div>
+        {/* Input Harga Supplier dengan format rupiah */}
+        <div className="mb-5 text-left">
+          <label>Harga Supplier</label>
+          <Input
+            value={formatRupiah(hargaSupplier)}
+            onChange={(e) =>
+              setHargaSupplier(e.target.value.replace(/\D/g, ""))
+            }
+            className="mt-1 text-white"
+            placeholder="Masukkan Nominal Harga Supplier"
+          />
+        </div>
+        {/* Tombol Create dan Batal */}
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={async () => {
+              // Validasi: semua field wajib diisi
+              if (
+                !namaProduk &&
+                !kodeKategori &&
+                !satuan &&
+                !stok &&
+                !hargaCustomer &&
+                !hargaSupplier
+              ) {
+                Swal.showValidationMessage("Semua field wajib diisi!");
+                return;
+              }
+              // Kirim update ke API
+              const res = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/produk`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({
+                    nama_produk: namaProduk,
+                    kode_kategori: kodeKategori,
+                    satuan,
+                    stok,
+                    harga_customer: hargaCustomer,
+                    harga_suplier: hargaSupplier,
+                  }),
+                },
+              );
+              // Jika update berhasil, resolve promise dan tutup modal
+              if (res.ok) {
+                resolvePromise(true);
+                Swal.close();
+                // setelah 3 detik reload halaman
+                setTimeout(() => {
+                  window.location.reload();
+                }, 2000);
+              } else {
+                Swal.showValidationMessage("Gagal Simpan data");
+              }
+            }}
+          >
+            Simpan
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              // Jika batal, resolve promise dengan false dan tutup modal
+              resolvePromise(false);
+              Swal.close();
+            }}
+          >
+            Batal
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Tampilkan modal SweetAlert2 dengan form create di dalamnya
+  await MySwal.fire({
+    title: "Tambah Data Stok Barang",
+    html: <CreateForm />,
+    showConfirmButton: false,
+    showCancelButton: false,
+    background: "#23272a",
+    color: "#fff",
+    didOpen: () => {},
+    willClose: () => {},
+  });
+
+  // Tunggu hasil dari modal (apakah user klik Create atau Batal)
+  const result = await modalPromise;
+  if (result) {
+    // Jika create sukses, tampilkan notifikasi sukses
+    Swal.fire({
+      icon: "success",
+      title: "Data berhasil ditambahkan",
+      background: "#23272a",
+      color: "#fff",
+      timer: 2000,
+      showConfirmButton: false,
+    });
+  }
+};
+// handleCreate
+
 // handleEdit
 const handleEdit = async (order: Order) => {
   // Ambil token autentikasi dari localStorage
@@ -86,11 +282,11 @@ const handleEdit = async (order: Order) => {
       <div>
         {/* Input Nama Produk */}
         <div className="mb-5 text-left">
-          <label>Nama Produk</label>
+          <label>Nama Barang</label>
           <Input
             value={namaProduk}
             onChange={(e) => setNamaProduk(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Select Kategori dengan fitur search */}
@@ -101,6 +297,7 @@ const handleEdit = async (order: Order) => {
             defaultValue={kodeKategori}
             onChange={(val) => setKodeKategori(val)}
             className="mt-1"
+            classDropdown="bg-gray-900 text-white"
           />
         </div>
         {/* Select Satuan */}
@@ -114,7 +311,7 @@ const handleEdit = async (order: Order) => {
             ]}
             defaultValue={satuan}
             onChange={(val) => setSatuan(val)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Stok */}
@@ -123,7 +320,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={stok}
             onChange={(e) => setStok(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Harga Customer dengan format rupiah */}
@@ -134,7 +331,7 @@ const handleEdit = async (order: Order) => {
             onChange={(e) =>
               setHargaCustomer(e.target.value.replace(/\D/g, ""))
             }
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Harga Supplier dengan format rupiah */}
@@ -145,7 +342,7 @@ const handleEdit = async (order: Order) => {
             onChange={(e) =>
               setHargaSupplier(e.target.value.replace(/\D/g, ""))
             }
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Tombol Update dan Batal */}
@@ -213,7 +410,7 @@ const handleEdit = async (order: Order) => {
 
   // Tampilkan modal SweetAlert2 dengan form edit di dalamnya
   await MySwal.fire({
-    title: "Edit Data Produk",
+    title: "Edit Data Stok Barang",
     html: <EditForm />,
     showConfirmButton: false,
     showCancelButton: false,
@@ -308,6 +505,9 @@ export default function DataStok() {
           <Button size="sm">Cari</Button>
         </div>
         <div className="flex gap-x-3">
+          <Button size="sm" onClick={handleCreate}>
+            Tambah Stok
+          </Button>
           <Link href={"/stok/AddJenis"}>
             <Button size="sm">Tambah Jenis Barang</Button>
           </Link>
@@ -322,49 +522,49 @@ export default function DataStok() {
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nama Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Jenis
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Satuan
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Stok
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga Supplier
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga Customer
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-9 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-9 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -375,28 +575,28 @@ export default function DataStok() {
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {currentItems.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kode_produk}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.nama_produk}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {getNamaKategori(order.kode_kategori)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.satuan}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.stok}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.harga_suplier)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.harga_customer)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       <div className="flex">
                         <button
                           onClick={() => handleEdit(order)}

@@ -169,11 +169,12 @@ export default function PembelianKredit() {
               <Label>Customer</Label>
               <SearchableSelect
                 options={options}
-                placeholder="Pilih Supplier"
+                placeholder="Pilih Customer"
                 onChange={(e) => {
                   setkodeCustomer(e);
                 }}
-                className="dark:bg-dark-900"
+                classSpan="text-black dark:text-white"
+                classDropdown="dark:bg-gray-900 bg-white"
               />
             </div>
             <div className="w-[28%]">
@@ -182,17 +183,21 @@ export default function PembelianKredit() {
             </div>
           </div>
           <div className="flex justify-between">
-            <div className={"w-[49%]"}>
+            <div className="w-[30%]">
               <Label>Termin</Label>
-              <Input
-                type="number"
-                defaultValue={termin}
-                onChange={(e) => {
-                  setTermin(e.target.value);
-                }}
-              ></Input>
+              <div className="flex w-full gap-x-1">
+                <Input
+                  type="number"
+                  defaultValue={termin}
+                  onChange={(e) => {
+                    setTermin(e.target.value);
+                  }}
+                  placeholder="Isi Berapa Hari"
+                ></Input>
+                <Label className="mt-2 text-lg">Hari</Label>
+              </div>
             </div>
-            <div className={clsx("pointer-events-none w-[49%]")}>
+            <div className={clsx("pointer-events-none w-[68%]")}>
               <DatePicker
                 id="jatuhTempo"
                 label="Tanggal Jatuh Tempo"

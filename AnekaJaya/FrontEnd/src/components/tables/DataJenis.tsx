@@ -18,30 +18,6 @@ interface Order {
   nama_kategori: string;
 }
 
-// Define the table data using the interface
-// const tableData: Order[] = [
-//   {
-//     id: 1,
-//     kd_jenis: "00001",
-//     ket: "RAKET BADMINTON",
-//   },
-//   {
-//     id: 2,
-//     kd_jenis: "00002",
-//     ket: "RAKET TENIS",
-//   },
-//   {
-//     id: 3,
-//     kd_jenis: "00003",
-//     ket: "PIALA",
-//   },
-//   {
-//     id: 4,
-//     kd_jenis: "00004",
-//     ket: "SEPATU + SANDAL",
-//   },
-// ];
-
 export default function DataJenis() {
   const [data, setData] = useState<Order[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -126,12 +102,6 @@ export default function DataJenis() {
 
   return (
     <div className="flex flex-col">
-      {/* <div className="mb-5 flex justify-between">
-        <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
-        </div>
-      </div> */}
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
         <div className="max-w-full overflow-x-auto">
           <div>

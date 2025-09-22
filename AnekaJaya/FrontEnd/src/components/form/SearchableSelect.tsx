@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import clsx from "clsx";
 
 interface Option {
   value: string;
@@ -14,6 +15,8 @@ interface SearchableSelectProps {
   className?: string;
   defaultValue?: string;
   disabled?: boolean; // Tambahkan ini
+  classDropdown?: string;
+  classSpan?: string;
 }
 
 const SearchableSelect: React.FC<SearchableSelectProps> = ({
@@ -23,6 +26,8 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
   className = "",
   defaultValue,
   disabled = false, // Tambahkan ini
+  classDropdown,
+  classSpan,
 }) => {
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -54,18 +59,14 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
     <div className={`relative w-full ${className}`}>
       {/* Input search / display */}
       <div
-        className={`flex h-11 cursor-pointer items-center justify-between rounded-lg border border-gray-300 bg-white px-3 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-900 ${
+        className={`flex h-11 cursor-pointer items-center justify-between rounded-lg border border-gray-300 bg-transparent px-3 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-900 ${
           disabled ? "cursor-not-allowed" : ""
         }`}
         onClick={() => !disabled && setIsOpen(!isOpen)}
         tabIndex={disabled ? -1 : 0}
         aria-disabled={disabled}
       >
-        <span
-          className={
-            selected ? "text-gray-900 dark:text-white" : "text-gray-400"
-          }
-        >
+        <span className={selected ? `${classSpan}` : "text-gray-400"}>
           {selected ? selected.label : placeholder}
         </span>
         <span className="ml-2 text-gray-400">▼</span>
@@ -73,7 +74,12 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
 
       {/* Dropdown */}
       {isOpen && !disabled && (
-        <div className="absolute right-0 left-0 z-10 mt-1 rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-900">
+        <div
+          className={clsx(
+            "absolute right-0 left-0 z-10 mt-1 rounded-lg border border-gray-300 shadow-lg dark:border-gray-700",
+            classDropdown,
+          )}
+        >
           {/* Search input */}
           <input
             type="text"

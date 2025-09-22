@@ -263,6 +263,7 @@ const handleBayar = async (order: Order) => {
               console.log({ dates, currentDateString });
               setTanggal(currentDateString);
             }}
+            className="text-white"
           />
         </div>
         <div className="mb-5 text-left">
@@ -273,13 +274,17 @@ const handleBayar = async (order: Order) => {
                 ? "Supplier Tidak Ditemukan"
                 : order.supplier.nama_supplier
             }
-            className="mt-1"
+            className="mt-1 text-white"
             disabled
           />
         </div>
         <div className="mb-5 text-left">
           <label>Kode Pembelian</label>
-          <Input value={order.kode_pembelian} className="mt-1" disabled />
+          <Input
+            value={order.kode_pembelian}
+            className="mt-1 text-white"
+            disabled
+          />
         </div>
         <div className="mb-5 text-left">
           <label>SIsa Hutang</label>
@@ -293,7 +298,7 @@ const handleBayar = async (order: Order) => {
                   return total;
                 }, 0) || 0),
             )}
-            className="mt-1"
+            className="mt-1 text-white"
             disabled
           />
         </div>
@@ -305,33 +310,35 @@ const handleBayar = async (order: Order) => {
             onChange={(e) => {
               setVia(e);
             }}
-            className="dark:bg-dark-900"
+            className="text-white"
           />
         </div>
         <div
           className={clsx("mb-5 text-left", {
-            block: via === "Giro",
-            hidden: via !== "Giro",
+            block: via === "Transfer",
+            hidden: via !== "Transfer",
           })}
         >
           <label>Bank</label>
           <Input
             value={bank}
             onChange={(e) => setBank(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
+            placeholder="Masukkan Nama Bank"
           />
         </div>
         <div
           className={clsx("mb-5 text-left", {
-            block: via === "Giro",
-            hidden: via !== "Giro",
+            block: via === "Transfer",
+            hidden: via !== "Transfer",
           })}
         >
           <label>Nomor Rekening</label>
           <Input
             value={nomorRekening}
             onChange={(e) => setNomorRekening(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
+            placeholder="Masukkan Nomor Rekening"
           />
         </div>
         <div
@@ -344,7 +351,8 @@ const handleBayar = async (order: Order) => {
           <Input
             value={nomorGiro}
             onChange={(e) => setNomorGiro(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
+            placeholder="Masukkan Nomor Giro"
           />
         </div>
         <div
@@ -356,7 +364,7 @@ const handleBayar = async (order: Order) => {
           <label>Giro Tempo</label>
           <DatePicker
             id="giroTempo"
-            placeholder="Pilih Tanggal"
+            placeholder="Pilih Tanggal Giro Tempo"
             defaultDate={giroTempo}
             onChange={(dates, currentDateString) => {
               // Handle your logic
@@ -370,7 +378,8 @@ const handleBayar = async (order: Order) => {
           <Input
             value={formatRupiah(jumlahBayar)}
             onChange={(e) => setJumlahBayar(e.target.value.replace(/\D/g, ""))}
-            className="mt-1"
+            className="mt-1 text-white"
+            placeholder="Masukkan Nominal Pembayaran"
           />
         </div>
         {/* ... tambahkan field lainnya */}
@@ -576,7 +585,13 @@ export default function DataKreditSupplier() {
                     isHeader
                     className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
                   >
-                    Total
+                    Total Hutang
+                  </TableCell>
+                  <TableCell
+                    isHeader
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                  >
+                    Sisa Hutang
                   </TableCell>
                   <TableCell
                     isHeader
@@ -613,6 +628,32 @@ export default function DataKreditSupplier() {
                     </TableCell>
                     <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
                       Rp. {formatRupiah(order.total_harga)}
+                    </TableCell>
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                      Rp.{" "}
+                      {formatRupiah(
+                        Number(order.total_harga) -
+                          (dataPembayaran.reduce((total, pembayaran) => {
+                            if (
+                              pembayaran.kode_pembelian === order.kode_pembelian
+                            ) {
+                              return total + pembayaran.jumlah_bayar;
+                            }
+                            return total;
+                          }, 0) || 0) >
+                          0
+                          ? Number(order.total_harga) -
+                              (dataPembayaran.reduce((total, pembayaran) => {
+                                if (
+                                  pembayaran.kode_pembelian ===
+                                  order.kode_pembelian
+                                ) {
+                                  return total + pembayaran.jumlah_bayar;
+                                }
+                                return total;
+                              }, 0) || 0)
+                          : 0,
+                      )}
                     </TableCell>
                     <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
                       {Number(order.total_harga) -
@@ -666,7 +707,7 @@ export default function DataKreditSupplier() {
                         </button>
                         <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
                         <button
-                          className="text-white"
+                          className="text-brand-500 cursor-pointer"
                           title="Pembayaran Hutang Customer"
                           onClick={() => handleBayar(order)}
                         >

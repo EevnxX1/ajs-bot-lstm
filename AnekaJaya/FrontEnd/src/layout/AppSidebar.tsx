@@ -351,7 +351,9 @@ const AppSidebar: React.FC = () => {
         }`}
       >
         <Link href="/">
-          <h1 className="text-3xl font-bold text-white">ANEKA JAYA</h1>
+          <h1 className="text-3xl font-bold text-black/80 dark:text-white">
+            ANEKA JAYA
+          </h1>
         </Link>
       </div>
       <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
@@ -359,7 +361,7 @@ const AppSidebar: React.FC = () => {
           <div className="flex flex-col gap-4">
             <div>
               <h2
-                className={`mb-4 flex text-xs leading-[20px] text-gray-400 uppercase ${
+                className={`mb-4 flex text-xs leading-[20px] text-black uppercase dark:text-gray-400 ${
                   !isExpanded && !isHovered
                     ? "lg:justify-center"
                     : "justify-start"

@@ -108,6 +108,7 @@ export default function DataPengeluaran() {
                   console.log({ dates, currentDateString });
                   setTanggal(currentDateString);
                 }}
+                className="text-white"
               />
             </div>
           </div>
@@ -118,7 +119,7 @@ export default function DataPengeluaran() {
               placeholder="Keterangan"
               onChange={(value) => setKeterangan(value)}
               rows={6}
-              className="mt-1"
+              className="mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
@@ -127,7 +128,7 @@ export default function DataPengeluaran() {
               options={options}
               placeholder="Pilih Sumber Dana"
               onChange={(value) => setSumberDana(value)}
-              className="dark:bg-dark-900 mt-1"
+              className="dark:bg-dark-900 mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
@@ -135,7 +136,8 @@ export default function DataPengeluaran() {
             <Input
               value={formatRupiah(jumlah)}
               onChange={(e) => setJumlah(e.target.value.replace(/\D/g, ""))}
-              className="mt-1"
+              className="mt-1 text-white"
+              placeholder="Masukkan Nominal Jumlah"
             />
           </div>
           {/* Tombol Create dan Batal */}
@@ -269,37 +271,37 @@ export default function DataPengeluaran() {
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     No
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Tanggal
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Keterangan
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Jumlah
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kas/Bank
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -312,22 +314,22 @@ export default function DataPengeluaran() {
                 dataPengeluaran.length === 0 ? (
                   <TableBody>
                     <TableRow>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
-                      <TableCell className="text-center text-gray-500 dark:text-gray-400">
+                      <TableCell className="text-center text-black dark:text-gray-400">
                         -
                       </TableCell>
                     </TableRow>
@@ -337,19 +339,19 @@ export default function DataPengeluaran() {
                   <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                     {dataPengeluaran.map((order, index) => (
                       <TableRow key={index}>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {index + 1}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.tanggal}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.keterangan}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           Rp. {formatRupiah(order.jumlah)}
                         </TableCell>
-                        <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                        <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.sumber_dana}
                         </TableCell>
                         <div className="mt-3 pl-7">
@@ -392,10 +394,10 @@ export default function DataPengeluaran() {
         >
           Simpan Data
         </Button>
-        <div className="flex gap-x-10 text-gray-400">
+        <div className="flex gap-x-10 text-black dark:text-gray-400">
           <div className="flex gap-x-3">
             <p>Total</p>
-            <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
+            <div className="rounded-sm border border-black/25 bg-gray-50 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}
               Rp.{" "}
               {formatRupiah(
