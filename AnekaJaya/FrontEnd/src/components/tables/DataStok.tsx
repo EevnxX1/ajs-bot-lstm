@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "../ui/table";
 import Input from "../form/input/InputField";
+import TextArea from "../form/input/TextArea";
 import SearchableSelect from "@/components/form/SearchableSelect";
 import Select from "../form/Select";
 import Image from "next/image";
@@ -52,6 +53,191 @@ async function fetchKategoriOptions(token: string) {
 }
 // Fetch kategori options for Select
 
+// Fetch stok Barang options for Select
+async function fetchBarangOptions(token: string) {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/produk`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  return (data || []).map(
+    (item: { kode_produk: string; nama_produk: string }) => ({
+      value: item.kode_produk,
+      label: item.nama_produk,
+    }),
+  );
+}
+// Fetch stok Barang options for Select
+
+// handleCreate
+const handleKoreksi = async () => {
+  // Ambil token autentikasi dari localStorage
+  const token = localStorage.getItem("token") || "";
+  // Ambil daftar kategori dari API untuk select barang
+  const BarangOptions = await fetchBarangOptions(token);
+
+  // Promise untuk menunggu hasil dari modal create (apakah user klik Create/Batal)
+  let resolvePromise: (value: boolean) => void;
+  const modalPromise = new Promise<boolean>((resolve) => {
+    resolvePromise = resolve;
+  });
+
+  // Komponen form create yang akan ditampilkan di dalam modal SweetAlert2
+  function CreateForm() {
+    // State lokal untuk setiap input di modal
+    const [kodeProduk, setKodeProduk] = useState("");
+    const [qty, setQty] = useState("");
+    const [tipe, setTipe] = useState("");
+    const [keterangan, setKeterangan] = useState("");
+    const [referensi, setReferensi] = useState("");
+
+    // Return JSX form create yang akan muncul di modal
+    return (
+      <div>
+        {/* Select Kategori dengan fitur search */}
+        <div className="mb-5 text-left">
+          <label>Nama Barang</label>
+          <SearchableSelect
+            options={BarangOptions}
+            onChange={(val) => setKodeProduk(val)}
+            className="mt-1"
+            classDropdown="bg-gray-900 text-white"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Jumlah</label>
+          <Input
+            value={qty}
+            onChange={(e) => setQty(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukkan Stok"
+            type="number"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Tipe</label>
+          <Select
+            options={[
+              {
+                value: "lebih",
+                label:
+                  "Lebih - stok gudang lebih banyak di bandingkan dengan data",
+              },
+              {
+                value: "kurang",
+                label: "Kurang - stok gudang kurang di bandingkan dengan data",
+              },
+            ]}
+            onChange={(val) => setTipe(val)}
+            className="mt-1 text-white"
+            placeholder="Pilih Tipe"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Keterangan</label>
+          <TextArea
+            value={keterangan}
+            placeholder="Keterangan"
+            onChange={(value) => setKeterangan(value)}
+            rows={6}
+            className="mt-1 text-white"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Referensi</label>
+          <Input
+            value={referensi}
+            onChange={(e) => setReferensi(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Contoh: Koreksi gudang 20 Sep 2025"
+          />
+        </div>
+        {/* Tombol Create dan Batal */}
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={async () => {
+              // Validasi: semua field wajib diisi
+              if (!kodeProduk || !qty || !tipe || !keterangan || !referensi) {
+                Swal.showValidationMessage("Semua field wajib diisi!");
+                return;
+              }
+              // Kirim update ke API
+              const res = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/produk/koreksi-stok`,
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({
+                    kode_produk: kodeProduk,
+                    qty: qty,
+                    tipe: tipe,
+                    keterangan: keterangan,
+                    referensi: referensi,
+                  }),
+                },
+              );
+              // Jika update berhasil, resolve promise dan tutup modal
+              if (res.ok) {
+                resolvePromise(true);
+                Swal.close();
+                // setelah 3 detik reload halaman
+                setTimeout(() => {
+                  window.location.reload();
+                }, 2000);
+              } else {
+                Swal.showValidationMessage("Gagal Simpan data");
+              }
+            }}
+          >
+            Simpan
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              // Jika batal, resolve promise dengan false dan tutup modal
+              resolvePromise(false);
+              Swal.close();
+            }}
+          >
+            Batal
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Tampilkan modal SweetAlert2 dengan form create di dalamnya
+  await MySwal.fire({
+    title: "Koreksi Stok Barang",
+    html: <CreateForm />,
+    showConfirmButton: false,
+    showCancelButton: false,
+    background: "#23272a",
+    color: "#fff",
+    didOpen: () => {},
+    willClose: () => {},
+  });
+
+  // Tunggu hasil dari modal (apakah user klik Create atau Batal)
+  const result = await modalPromise;
+  if (result) {
+    // Jika create sukses, tampilkan notifikasi sukses
+    Swal.fire({
+      icon: "success",
+      title: "Data berhasil dikoreksi",
+      background: "#23272a",
+      color: "#fff",
+      timer: 2000,
+      showConfirmButton: false,
+    });
+  }
+};
+// handleCreate
 // handleCreate
 const handleCreate = async () => {
   // Ambil token autentikasi dari localStorage
@@ -505,6 +691,9 @@ export default function DataStok() {
           <Button size="sm">Cari</Button>
         </div>
         <div className="flex gap-x-3">
+          <Button size="sm" onClick={handleKoreksi}>
+            Koreksi Stok
+          </Button>
           <Button size="sm" onClick={handleCreate}>
             Tambah Stok
           </Button>

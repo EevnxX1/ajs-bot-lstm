@@ -177,43 +177,43 @@ export default function DataHistoriPembelian({
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Pembelian
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Tanggal
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Termin
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Tempo
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Total Harga
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Status
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -224,22 +224,22 @@ export default function DataHistoriPembelian({
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {currentItems.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kode_pembelian}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.tanggal}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.termin === null ? "Cash" : order.termin}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.tempo === null ? "-" : order.tempo}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.total_harga)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.termin === null ? (
                         <Badge color="success" size="sm" variant="solid">
                           Lunas

@@ -90,7 +90,9 @@ export default function DetailSupplier() {
   return (
     <div>
       <div className="flex justify-between">
-        <h1 className="text-xl font-bold text-white">Detail Supplier</h1>
+        <h1 className="text-xl font-bold text-black dark:text-white">
+          Detail Supplier
+        </h1>
         <div className="mb-5">
           <Link
             href="/supplier"
@@ -101,60 +103,76 @@ export default function DetailSupplier() {
           </Link>
         </div>
       </div>
-      <ComponentCard title={`Nama Supplier`} className="mb-5">
+      <ComponentCard title={`${namaSupplier.toUpperCase()}`} className="mb-5">
         <form className="space-y-6">
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Kode Supplier</Label>
             <div className="w-[78%]">
-              <Input defaultValue={kodeSupplier} disabled></Input>
+              <Input
+                defaultValue={kodeSupplier}
+                disabled
+                className="text-black"
+              ></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Nama Supplier</Label>
             <div className="w-[78%]">
-              <Input value={namaSupplier} disabled></Input>
+              <Input
+                value={namaSupplier}
+                disabled
+                className="text-black"
+              ></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Alamat</Label>
             <div className="w-[78%]">
-              <Input value={alamat} disabled></Input>
+              <Input value={alamat} disabled className="text-black"></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Kota</Label>
             <div className="w-[78%]">
-              <Input value={kota} disabled></Input>
+              <Input value={kota} disabled className="text-black"></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Syarat Bayar</Label>
             <div className="w-[78%]">
-              <Input value={`${syaratBayar} Hari`} disabled></Input>
+              <Input
+                value={`${syaratBayar} Hari`}
+                disabled
+                className="text-black"
+              ></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Nomor Hp</Label>
             <div className="w-[78%]">
-              <Input value={nomorHp} disabled></Input>
+              <Input value={nomorHp} disabled className="text-black"></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Nama Kontak</Label>
             <div className="w-[78%]">
-              <Input value={namaKontak} disabled></Input>
+              <Input value={namaKontak} disabled className="text-black"></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Bank</Label>
             <div className="w-[78%]">
-              <Input value={bank} disabled></Input>
+              <Input value={bank} disabled className="text-black"></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
             <Label className="text-md w-[20%]">Nomor Rekening</Label>
             <div className="w-[78%]">
-              <Input value={nomorRekening} disabled></Input>
+              <Input
+                value={nomorRekening}
+                disabled
+                className="text-black"
+              ></Input>
             </div>
           </div>
           <div className="flex items-center justify-between">
@@ -163,6 +181,7 @@ export default function DetailSupplier() {
               <Input
                 value={`Rp. ${formatRupiah(saldoHutang)}`}
                 disabled
+                className="text-black"
               ></Input>
             </div>
           </div>

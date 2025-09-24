@@ -77,7 +77,7 @@ const handleCreate = async () => {
           <Input
             value={namaCustomer}
             onChange={(e) => setNamaCustomer(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Alamat */}
@@ -86,7 +86,7 @@ const handleCreate = async () => {
           <Input
             value={alamat}
             onChange={(e) => setAlamat(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Kota */}
@@ -95,7 +95,7 @@ const handleCreate = async () => {
           <Input
             value={kota}
             onChange={(e) => setKota(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Syarat Bayar */}
@@ -105,7 +105,7 @@ const handleCreate = async () => {
             <Input
               value={syaratBayar}
               onChange={(e) => setSyaratBayar(e.target.value)}
-              className="mt-1"
+              className="mt-1 text-white"
             />
             <span>Hari</span>
           </div>
@@ -116,7 +116,7 @@ const handleCreate = async () => {
           <Input
             value={telepon}
             onChange={(e) => setTelepon(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Nama Kontak */}
@@ -125,7 +125,7 @@ const handleCreate = async () => {
           <Input
             value={namaKontak}
             onChange={(e) => setNamaKontak(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Bank */}
@@ -134,7 +134,7 @@ const handleCreate = async () => {
           <Input
             value={bank}
             onChange={(e) => setBank(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Nomor Rekening */}
@@ -143,7 +143,7 @@ const handleCreate = async () => {
           <Input
             value={nomorRekening}
             onChange={(e) => setNomorRekening(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Saldo Hutang */}
@@ -152,7 +152,7 @@ const handleCreate = async () => {
           <Input
             value={formatRupiah(saldoHutang)}
             onChange={(e) => setSaldoHutang(e.target.value.replace(/\D/g, ""))}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* ... tambahkan field lainnya */}
@@ -298,7 +298,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={namaCustomer}
             onChange={(e) => setNamaCustomer(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Alamat */}
@@ -307,7 +307,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={alamat}
             onChange={(e) => setAlamat(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Kota */}
@@ -316,7 +316,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={kota}
             onChange={(e) => setKota(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Syarat Bayar */}
@@ -326,7 +326,7 @@ const handleEdit = async (order: Order) => {
             <Input
               value={syaratBayar}
               onChange={(e) => setSyaratBayar(e.target.value)}
-              className="mt-1"
+              className="mt-1 text-white"
             />
             <span>Hari</span>
           </div>
@@ -337,7 +337,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={telepon}
             onChange={(e) => setTelepon(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Nama Kontak */}
@@ -346,7 +346,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={namaKontak}
             onChange={(e) => setNamaKontak(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Bank */}
@@ -355,7 +355,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={bank}
             onChange={(e) => setBank(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Nomor Rekening */}
@@ -364,7 +364,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={nomorRekening}
             onChange={(e) => setNomorRekening(e.target.value)}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* Input Saldo Hutang */}
@@ -373,7 +373,7 @@ const handleEdit = async (order: Order) => {
           <Input
             value={formatRupiah(saldoHutang)}
             onChange={(e) => setSaldoHutang(e.target.value.replace(/\D/g, ""))}
-            className="mt-1"
+            className="mt-1 text-white"
           />
         </div>
         {/* ... tambahkan field lainnya */}
@@ -547,37 +547,37 @@ export default function DataSupplier() {
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     No
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nama Customer
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kota
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nomor Hp
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Saldo Hutang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-9 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-9 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -588,22 +588,22 @@ export default function DataSupplier() {
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {currentItems.map((order, index) => (
                   <TableRow key={order.id}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {index + 1}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.nama_customer}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kota}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.nomor_hp}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.saldo_hutang)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       <div className="flex">
                         <button
                           onClick={() => handleEdit(order)}
@@ -679,7 +679,7 @@ export default function DataSupplier() {
                         </button>
                         <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
                         <Link
-                          href={`/customer/detail?id_supplier=${order.id}`}
+                          href={`/customer/detail?id_customer=${order.id}`}
                           className="mt-2"
                         >
                           <button

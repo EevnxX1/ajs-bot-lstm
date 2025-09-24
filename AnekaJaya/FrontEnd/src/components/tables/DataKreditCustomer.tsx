@@ -17,6 +17,7 @@ import Input from "../form/input/InputField";
 import Button from "../ui/button/Button";
 import Select from "../form/Select";
 import DatePicker from "../form/date-picker";
+import { CSVLink } from "react-csv";
 
 const MySwal = withReactContent(Swal);
 
@@ -536,6 +537,49 @@ export default function DataKreditCustomer() {
   const totalPages = Math.ceil(data.length / itemsPerPage);
   // --- Pagination logic ---
 
+  // Membuat fungsi export data
+  // 1. Membuat const pada headers
+  const headers = [
+    { label: "Kode Pembelian", key: "kode_pembelian" },
+    { label: "Customer", key: "customer_name" },
+    { label: "Tanggal", key: "tanggal" },
+    { label: "Tempo", key: "tempo" },
+    { label: "Total Hutang", key: "total_harga" },
+    { label: "Sisa Hutang", key: "sisa_hutang" },
+    { label: "Status", key: "status" },
+  ];
+
+  // 2. Membuat fungsi export data
+  const dataUntukEkspor = data.map((order) => {
+    // Hitung sisa hutang
+    const totalBayar = dataPembayaran.reduce((total, pembayaran) => {
+      if (pembayaran.kode_pembelian === order.kode_pembelian) {
+        return total + pembayaran.jumlah_bayar;
+      }
+      return total;
+    }, 0);
+
+    const sisaHutang =
+      Number(order.total_harga) - totalBayar > 0
+        ? Number(order.total_harga) - totalBayar
+        : 0;
+    const status = sisaHutang > 0 ? "Belum Lunas" : "Lunas";
+
+    return {
+      // 3. Masukkan data ke dalam array
+      kode_pembelian: order.kode_pembelian,
+      customer_name:
+        order.customer?.nama_customer || "Customer Tidak Ditemukan",
+      tanggal: order.tanggal,
+      tempo: order.tempo || "-",
+      total_harga: `Rp. ${formatRupiah(order.total_harga)}`,
+      sisa_hutang: `Rp. ${formatRupiah(sisaHutang)}`,
+      status: status,
+    };
+  });
+
+  // Membuat fungsi export data
+
   console.log(dataPembayaran);
   return (
     <div className="flex flex-col">
@@ -543,6 +587,17 @@ export default function DataKreditCustomer() {
         <div className="flex gap-x-2">
           <Input placeholder="Cari Data" className="w-[40%]"></Input>
           <Button size="sm">Cari</Button>
+        </div>
+        <div className="flex gap-x-2">
+          {/* Tombol Export */}
+          <CSVLink
+            data={dataUntukEkspor}
+            headers={headers}
+            filename={"data-pembelian.csv"}
+            className="bg-brand-500 rounded-xl px-4 py-2 text-white hover:bg-blue-700"
+          >
+            Export ke CSV
+          </CSVLink>
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
@@ -662,7 +717,8 @@ export default function DataKreditCustomer() {
                         }, 0) || 0) >
                       0 ? (
                         <Badge color="error" size="sm" variant="solid">
-                          Belum Lunas
+                          <span>Belum</span>
+                          <span>lunas</span>
                         </Badge>
                       ) : (
                         <Badge color="success" size="sm" variant="solid">
