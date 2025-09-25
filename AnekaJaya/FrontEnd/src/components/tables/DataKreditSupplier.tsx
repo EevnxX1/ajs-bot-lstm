@@ -667,7 +667,8 @@ export default function DataKreditSupplier() {
                         }, 0) || 0) >
                       0 ? (
                         <Badge color="error" size="sm" variant="solid">
-                          Belum Lunas
+                          <span>Belum</span>
+                          <span>lunas</span>
                         </Badge>
                       ) : (
                         <Badge color="success" size="sm" variant="solid">

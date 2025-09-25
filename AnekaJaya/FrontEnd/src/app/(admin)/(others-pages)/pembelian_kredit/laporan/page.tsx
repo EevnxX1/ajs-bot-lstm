@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronLeftIcon } from "@/icons";
 import ComponentCard from "@/components/common/ComponentCard";
 import DataKreditCustomer from "@/components/tables/DataKreditCustomer";
+import Button from "@/components/ui/button/Button";
 
 export default function LaporanKredit() {
   return (
@@ -22,6 +23,13 @@ export default function LaporanKredit() {
       </div>
       <ComponentCard title="Tabel Data Kredit">
         <DataKreditCustomer />
+      </ComponentCard>
+      <ComponentCard title="More Options" className="mt-5">
+        <div className="flex gap-x-5">
+          <Link href={"/pembelian/ReturPembelian"}>
+            <Button size="md">Retur Pembelian</Button>
+          </Link>
+        </div>
       </ComponentCard>
     </div>
   );

@@ -8,7 +8,6 @@ import DatePicker from "@/components/form/date-picker";
 import Button from "@/components/ui/button/Button";
 import SearchableSelect from "@/components/form/SearchableSelect";
 import DataPembelianKredit from "@/components/tables/DataPembelianKredit";
-import Link from "next/link";
 import clsx from "clsx";
 import Swal from "sweetalert2";
 
@@ -237,16 +236,6 @@ export default function PembelianKredit() {
           termin={Number(terminFix)}
           tgl_jth_tempo={jatuhTempoFix}
         />
-      </ComponentCard>
-      <ComponentCard title="More Options" className="mt-5">
-        <div className="flex gap-x-5">
-          <Link href={"/pembelian_kredit/laporan"}>
-            <Button size="md">Daftar Hutang</Button>
-          </Link>
-          <Link href={"/pembelian/ReturPembelian"}>
-            <Button size="md">Retur Pembelian</Button>
-          </Link>
-        </div>
       </ComponentCard>
     </div>
   );

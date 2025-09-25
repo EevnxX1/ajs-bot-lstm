@@ -33,14 +33,30 @@ const navItems: NavItem[] = [
     subItems: [{ name: "Ecommerce", path: "/", pro: false }],
   },
   {
-    icon: <CalenderIcon />,
-    name: "Penjulan Cash",
-    path: "/penjualan_cash",
+    icon: <GridIcon />,
+    name: "Penjualan Cash",
+    subItems: [
+      { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
+      { name: "Data Penjualan", path: "/penjualan_cash/laporan", pro: false },
+    ],
   },
   {
-    icon: <CalenderIcon />,
-    name: "Penjulan Kredit",
-    path: "/pembelian_kredit",
+    icon: <GridIcon />,
+    name: "Penjualan Kredit",
+    subItems: [
+      { name: "Menu Kasir", path: "/pembelian_kredit", pro: false },
+      { name: "Data Penjualan", path: "/pembelian_kredit/laporan", pro: false },
+      { name: "Retur Penjualan", path: "/pembelian_kredit/retur", pro: false },
+    ],
+  },
+  {
+    icon: <GridIcon />,
+    name: "Pembelian Supplier",
+    subItems: [
+      { name: "Pembelian", path: "/pembelian", pro: false },
+      { name: "Data Pembelian", path: "/pembelian/laporan", pro: false },
+      { name: "Retur Pembelian", path: "/pembelian/retur", pro: false },
+    ],
   },
   {
     icon: <CalenderIcon />,
