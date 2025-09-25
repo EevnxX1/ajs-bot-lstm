@@ -10,6 +10,8 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PengeluaranController;
 use Illuminate\Session\Middleware\StartSession;
+use App\Http\Controllers\ReturCustomerController;
+use App\Http\Controllers\ReturSupplierController;
 use App\Http\Controllers\PembelianTunaiController;
 use App\Http\Controllers\PembelianKreditController;
 use App\Http\Controllers\PembelianSupplierController;
@@ -109,5 +111,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // kartu stok
     Route::post('/produk/koreksi-stok', [ProdukController::class, 'koreksiStok']);
     Route::get('/produk/{kode}/mutasi-stok', [ProdukController::class, 'mutasiStok']);
+
+    // retur supplier
+    Route::post('/retur-supplier', [ReturSupplierController::class, 'store']);
+
+    // retur customer
+    Route::post('/retur-customer', [ReturCustomerController::class, 'store']);
 
 });
