@@ -118,4 +118,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // retur customer
     Route::post('/retur-customer', [ReturCustomerController::class, 'store']);
 
+    // laba rugi
+    Route::get('/laba-rugi', [DashboardController::class, 'laporanLabaRugi']);
 });
