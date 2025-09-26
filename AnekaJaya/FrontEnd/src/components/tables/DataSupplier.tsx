@@ -17,6 +17,7 @@ import Link from "next/link";
 import { PencilIcon, CloseLineIcon, InfoIcon } from "@/icons";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
+import * as XLSX from "xlsx";
 
 const MySwal = withReactContent(Swal);
 
@@ -493,6 +494,8 @@ const handleEdit = async (order: Order) => {
 
 export default function DataSupplier() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
+  const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const itemsPerPage = 10;
   const [data, setData] = useState<Order[]>([]);
 
@@ -507,7 +510,10 @@ export default function DataSupplier() {
       },
     })
       .then((response) => response.json())
-      .then((data) => setData(data))
+      .then((data) => {
+        setData(data);
+        setFullData(data);
+      })
       .catch((error) => console.error("Error fetching data:", error));
   }, []);
 
@@ -522,20 +528,145 @@ export default function DataSupplier() {
     const numberString = value.toString().replace(/\D/g, "");
     return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
+
+  // Fungsi untuk melakukan pencarian
+  const handleSearch = (e: React.FormEvent) => {
+    // matikan fungsi form submit denhgan e.preventDefault();
+    e.preventDefault();
+    if (searchText == "") {
+      setData(fullData);
+    } else {
+      const filteredData = fullData.filter((item) => {
+        return (
+          item.kode_supplier.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.nama_supplier.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.alamat.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.kota.toLowerCase().includes(searchText.toLowerCase()) ||
+          String(item.syarat_bayar)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.nomor_hp.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.nama_kontak.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.bank.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.nomor_rekening
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          String(item.saldo_hutang)
+            .toLowerCase()
+            .includes(searchText.toLowerCase())
+        );
+      });
+      setData(filteredData);
+    }
+    console.log("search: ", searchText);
+  };
+  // Fungsi untuk melakukan pencarian
+
+  // Membuat fungsi export data
+  // 1. Membuat const pada headers
+  const headers = [
+    { label: "No.", key: "no" },
+    { label: "Kode Supplier", key: "kode_supplier" },
+    { label: "Nama Supplier", key: "nama_supplier" },
+    { label: "Alamat", key: "alamat" },
+    { label: "Kota", key: "kota" },
+    { label: "Syarat Bayar", key: "syarat_bayar" },
+    { label: "Telepon", key: "nomor_hp" },
+    { label: "Nama Kontak", key: "nama_kontak" },
+    { label: "Bank", key: "bank" },
+    { label: "Nomor Rekening", key: "nomor_rekening" },
+    { label: "Saldo Hutang", key: "saldo_hutang" },
+  ];
+
+  // 2. Membuat fungsi export data
+  const dataUntukEkspor = data.map((order, index) => {
+    return {
+      // 3. Masukkan data ke dalam array
+      no: index + 1,
+      kode_supplier: order.kode_supplier,
+      nama_supplier: order.nama_supplier,
+      alamat: order.alamat,
+      kota: order.kota,
+      syarat_bayar: order.syarat_bayar,
+      nomor_hp: order.nomor_hp,
+      nama_kontak: order.nama_kontak,
+      bank: order.bank,
+      nomor_rekening: order.nomor_rekening,
+      saldo_hutang: order.saldo_hutang,
+    };
+  });
+
+  // 4. sekarang membuat export untuk Excel
+  const exportToExcel = () => {
+    // Siapkan data dalam format array of arrays
+    // Baris pertama adalah header
+    const dataWithHeaders = [
+      headers.map((h) => h.label),
+      ...dataUntukEkspor.map((item) => Object.values(item)),
+    ];
+
+    // Buat worksheet dari data
+    const ws = XLSX.utils.aoa_to_sheet(dataWithHeaders);
+
+    // Atur lebar kolom untuk memberikan "padding"
+    const wscols = [
+      // Kolom A: Nomer
+      { wch: 4 }, // Lebar 4 karakter
+      // Kolom B: Kode Supplier
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom C: Nama Supplier
+      { wch: 30 }, // Lebar 30 karakter
+      // Kolom D: Alamat
+      { wch: 30 }, // Lebar 30 karakter
+      // Kolom E: Kota
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom F: Syarat Bayar
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom G: Nomor HP
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom H: Nama Kontak
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom I: Bank
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom J: Nomor Rekening
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom K: Saldo Hutang
+      { wch: 20 }, // Lebar 20 karakter
+    ];
+
+    ws["!cols"] = wscols;
+
+    // Buat workbook dan tambahkan worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Supplier");
+
+    // Simpan file
+    XLSX.writeFile(wb, "data-supplier.xlsx");
+  };
+  // Membuat fungsi export data
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between">
-        <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
-        </div>
+        <form onSubmit={handleSearch}>
+          <div className="flex gap-x-2">
+            <Input
+              placeholder="Cari Data"
+              className="w-[40%]"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            ></Input>
+            <Button size="sm" type="submit">
+              Cari
+            </Button>
+          </div>
+        </form>
         <div className="flex gap-x-3">
           <Button size="sm" onClick={handleCreate}>
             Tambah Supplier
           </Button>
-          <Link href={"/supplier"}>
-            <Button size="sm">Cetak Supplier</Button>
-          </Link>
+          <Button size="sm" onClick={exportToExcel}>
+            Export Excel
+          </Button>
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">

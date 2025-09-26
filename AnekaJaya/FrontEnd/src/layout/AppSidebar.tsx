@@ -59,14 +59,12 @@ const navItems: NavItem[] = [
     ],
   },
   {
-    icon: <CalenderIcon />,
-    name: "Pembelian",
-    path: "/pembelian",
-  },
-  {
-    icon: <CalenderIcon />,
-    name: "Biaya",
-    path: "/pengeluaran",
+    icon: <GridIcon />,
+    name: "Pengeluaran Lain",
+    subItems: [
+      { name: "Biaya", path: "/pengeluaran", pro: false },
+      { name: "Data Pengeluaran", path: "/pengeluaran/info", pro: false },
+    ],
   },
   {
     icon: <FolderIcon />,

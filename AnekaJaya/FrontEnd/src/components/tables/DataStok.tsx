@@ -21,6 +21,7 @@ import { PencilIcon } from "@/icons";
 import { CloseLineIcon } from "@/icons";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
+import * as XLSX from "xlsx";
 
 const MySwal = withReactContent(Swal);
 
@@ -628,6 +629,8 @@ const handleEdit = async (order: Order) => {
 
 export default function DataStok() {
   const [data, setData] = useState<Order[]>([]);
+  const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
+  const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const [kategoriList, setKategoriList] = useState<
     { kode_kategori: string; nama_kategori: string }[]
   >([]);
@@ -650,7 +653,10 @@ export default function DataStok() {
       },
     }) // endpoint dari Laravel
       .then((res) => res.json())
-      .then(setData)
+      .then((data) => {
+        setData(data);
+        setFullData(data);
+      })
       .catch((err) => console.error(err));
   }, []);
   // fetch data produk from API
@@ -683,14 +689,122 @@ export default function DataStok() {
   const totalPages = Math.ceil(data.length / itemsPerPage);
   // --- Pagination logic ---
 
+  // Fungsi untuk melakukan pencarian
+  const handleSearch = (e: React.FormEvent) => {
+    // matikan fungsi form submit denhgan e.preventDefault();
+    e.preventDefault();
+    if (searchText == "") {
+      setData(fullData);
+    } else {
+      const filteredData = fullData.filter((item) => {
+        return (
+          item.kode_produk.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.nama_produk.toLowerCase().includes(searchText.toLowerCase()) ||
+          getNamaKategori(item.kode_kategori)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.satuan.toLowerCase().includes(searchText.toLowerCase()) ||
+          String(item.harga_suplier)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          String(item.harga_customer)
+            .toLowerCase()
+            .includes(searchText.toLowerCase())
+        );
+      });
+      setData(filteredData);
+    }
+    console.log("search: ", searchText);
+  };
+  // Fungsi untuk melakukan pencarian
+
+  // Membuat fungsi export data
+  // 1. Membuat const pada headers
+  const headers = [
+    { label: "No.", key: "no" },
+    { label: "Kode Barang", key: "kode_barang" },
+    { label: "Nama Barang", key: "nama_barang" },
+    { label: "Jenis", key: "kategori" },
+    { label: "Satuan", key: "satuan" },
+    { label: "Harga Supplier", key: "harga_supplier" },
+    { label: "Harga Customer", key: "harga_customer" },
+  ];
+
+  // 2. Membuat fungsi export data
+  const dataUntukEkspor = data.map((order, index) => {
+    return {
+      // 3. Masukkan data ke dalam array
+      no: index + 1,
+      kode_barang: order.kode_produk,
+      nama_barang: order.nama_produk,
+      kategori: getNamaKategori(order.kode_kategori),
+      satuan: order.satuan,
+      harga_supplier: order.harga_suplier,
+      harga_customer: order.harga_customer,
+    };
+  });
+
+  // 4. sekarang membuat export untuk Excel
+  const exportToExcel = () => {
+    // Siapkan data dalam format array of arrays
+    // Baris pertama adalah header
+    const dataWithHeaders = [
+      headers.map((h) => h.label),
+      ...dataUntukEkspor.map((item) => Object.values(item)),
+    ];
+
+    // Buat worksheet dari data
+    const ws = XLSX.utils.aoa_to_sheet(dataWithHeaders);
+
+    // Atur lebar kolom untuk memberikan "padding"
+    const wscols = [
+      // Kolom A: Nomer
+      { wch: 4 }, // Lebar 4 karakter
+      // Kolom B : Kode Barang
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom C: Nama Barang
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom D: Jenis
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom E: Satuan
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom F: Harga Supplier
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom G: Harga Customer
+      { wch: 20 }, // Lebar 20 karakter
+    ];
+
+    ws["!cols"] = wscols;
+
+    // Buat workbook dan tambahkan worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Stok Barang");
+
+    // Simpan file
+    XLSX.writeFile(wb, "data-stok-barang.xlsx");
+  };
+  // Membuat fungsi export data
+
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between">
-        <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
-        </div>
+        <form onSubmit={handleSearch}>
+          <div className="flex gap-x-2">
+            <Input
+              placeholder="Cari Data"
+              className="w-[40%]"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            ></Input>
+            <Button size="sm" type="submit">
+              Cari
+            </Button>
+          </div>
+        </form>
         <div className="flex gap-x-3">
+          <Button size="sm" onClick={exportToExcel}>
+            Export Excel
+          </Button>
           <Button size="sm" onClick={handleKoreksi}>
             Koreksi Stok
           </Button>
@@ -786,7 +900,7 @@ export default function DataStok() {
                       Rp. {formatRupiah(order.harga_customer)}
                     </TableCell>
                     <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      <div className="flex">
+                      <div className="ml-3 flex">
                         <button
                           onClick={() => handleEdit(order)}
                           className="mt-1"
@@ -859,19 +973,6 @@ export default function DataStok() {
                         >
                           <CloseLineIcon />
                         </button>
-                        <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
-                        <Link
-                          href={`/stok/detail?id_stok=${order.id}`}
-                          className="mt-2"
-                        >
-                          <button
-                            className={
-                              "text-brand-500 scale-[85%] cursor-pointer"
-                            }
-                          >
-                            <InfoIcon />
-                          </button>
-                        </Link>
                       </div>
                     </TableCell>
                   </TableRow>

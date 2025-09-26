@@ -15,6 +15,7 @@ import clsx from "clsx";
 import Button from "../ui/button/Button";
 import { CloseLineIcon } from "@/icons";
 import Swal from "sweetalert2";
+import * as XLSX from "xlsx";
 
 interface Order {
   id: number;
@@ -26,6 +27,8 @@ interface Order {
 }
 
 export default function DataInfoPengeluaran() {
+  const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
+  const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const [data, setData] = useState<Order[]>([]);
@@ -41,7 +44,10 @@ export default function DataInfoPengeluaran() {
       },
     })
       .then((response) => response.json())
-      .then((data) => setData(data))
+      .then((data) => {
+        setData(data);
+        setFullData(data);
+      })
       .catch((error) => console.error("Error fetching data:", error));
   }, []);
 
@@ -56,12 +62,114 @@ export default function DataInfoPengeluaran() {
     const numberString = value.toString().replace(/\D/g, "");
     return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
+
+  // Fungsi untuk melakukan pencarian
+  const handleSearch = (e: React.FormEvent) => {
+    // matikan fungsi form submit denhgan e.preventDefault();
+    e.preventDefault();
+    if (searchText == "") {
+      setData(fullData);
+    } else {
+      const filteredData = fullData.filter((item) => {
+        return (
+          item.kode_pengeluaran
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.tanggal.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.keterangan.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.sumber_dana.toLowerCase().includes(searchText.toLowerCase()) ||
+          String(item.jumlah).toLowerCase().includes(searchText.toLowerCase())
+        );
+      });
+      setData(filteredData);
+    }
+    console.log("search: ", searchText);
+  };
+  // Fungsi untuk melakukan pencarian
+
+  // Membuat fungsi export data
+  // 1. Membuat const pada headers
+  const headers = [
+    { label: "No", key: "no" },
+    { label: "Kode Pengeluaran", key: "kode_pengeluaran" },
+    { label: "Tanggal", key: "tanggal" },
+    { label: "Keterangan", key: "keterangan" },
+    { label: "Sumber Dana", key: "sumber_dana" },
+    { label: "Jumlah", key: "jumlah" },
+  ];
+
+  // 2. Membuat fungsi export data
+  const dataUntukEkspor = data.map((order, index) => {
+    return {
+      // 3. Masukkan data ke dalam array
+      no: index + 1,
+      kode_pengeluaran: order.kode_pengeluaran,
+      tanggal: order.tanggal,
+      keterangan: order.keterangan,
+      sumber_dana: order.sumber_dana,
+      jumlah: order.jumlah,
+    };
+  });
+
+  // 4. sekarang membuat export untuk Excel
+  const exportToExcel = () => {
+    // Siapkan data dalam format array of arrays
+    // Baris pertama adalah header
+    const dataWithHeaders = [
+      headers.map((h) => h.label),
+      ...dataUntukEkspor.map((item) => Object.values(item)),
+    ];
+
+    // Buat worksheet dari data
+    const ws = XLSX.utils.aoa_to_sheet(dataWithHeaders);
+
+    // Atur lebar kolom untuk memberikan "padding"
+    const wscols = [
+      // Kolom A: Nomer
+      { wch: 4 }, // Lebar 4 karakter
+      // Kolom B: Kode Pengeluaran
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom C: Tanggal
+      { wch: 15 }, // Lebar 15 karakter
+      // Kolom D: Keterangan
+      { wch: 30 }, // Lebar 30 karakter
+      // Kolom E: Sumber Dana
+      { wch: 15 }, // Lebar 10 karakter
+      // Kolom F: Jumlah
+      { wch: 15 }, // Lebar 15 karakter
+    ];
+
+    ws["!cols"] = wscols;
+
+    // Buat workbook dan tambahkan worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Pengeluaran");
+
+    // Simpan file
+    XLSX.writeFile(wb, "data-pengeluaran.xlsx");
+  };
+  // Membuat fungsi export data
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between">
+        <form onSubmit={handleSearch}>
+          <div className="flex gap-x-2">
+            <Input
+              placeholder="Cari Data"
+              className="w-[40%]"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            ></Input>
+            <Button size="sm" type="submit">
+              Cari
+            </Button>
+          </div>
+        </form>
         <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
+          {/* Tombol Export */}
+          <Button size="sm" onClick={exportToExcel}>
+            Export Excel
+          </Button>
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">

@@ -17,7 +17,7 @@ import Input from "../form/input/InputField";
 import Button from "../ui/button/Button";
 import Select from "../form/Select";
 import DatePicker from "../form/date-picker";
-import { CSVLink } from "react-csv";
+import * as XLSX from "xlsx";
 
 const MySwal = withReactContent(Swal);
 
@@ -483,6 +483,8 @@ const handleBayar = async (order: Order) => {
 
 export default function DataKreditCustomer() {
   const [data, setData] = useState<Order[]>([]);
+  const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
+  const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const [dataPembayaran, setDataPembayaran] = useState<
     {
       id: number;
@@ -519,7 +521,10 @@ export default function DataKreditCustomer() {
       },
     })
       .then((response) => response.json())
-      .then(setData)
+      .then((data) => {
+        setData(data);
+        setFullData(data);
+      })
       .catch((error) => console.error("Error fetching data:", error));
   }, []);
 
@@ -537,20 +542,62 @@ export default function DataKreditCustomer() {
   const totalPages = Math.ceil(data.length / itemsPerPage);
   // --- Pagination logic ---
 
+  // Fungsi untuk melakukan pencarian
+  const handleSearch = (e: React.FormEvent) => {
+    // matikan fungsi form submit denhgan e.preventDefault();
+    e.preventDefault();
+    if (searchText == "") {
+      setData(fullData);
+    } else {
+      const filteredData = fullData.filter((item) => {
+        const totalBayar = dataPembayaran.reduce((total, pembayaran) => {
+          if (pembayaran.kode_pembelian === item.kode_pembelian) {
+            return total + pembayaran.jumlah_bayar;
+          }
+          return total;
+        }, 0);
+
+        const sisaHutang =
+          Number(item.total_harga) - totalBayar > 0
+            ? Number(item.total_harga) - totalBayar
+            : 0;
+        const status = sisaHutang > 0 ? "Hutang" : "Lunas";
+        return (
+          item.kode_pembelian
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.customer.nama_customer
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.tanggal.toLowerCase().includes(searchText.toLowerCase()) ||
+          item.tempo.toLowerCase().includes(searchText.toLowerCase()) ||
+          String(item.total_harga)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          String(sisaHutang).toLowerCase().includes(searchText.toLowerCase()) ||
+          status.toLowerCase().includes(searchText.toLowerCase())
+        );
+      });
+      setData(filteredData);
+    }
+  };
+  // Fungsi untuk melakukan pencarian
+
   // Membuat fungsi export data
   // 1. Membuat const pada headers
   const headers = [
+    { label: "No", key: "no" },
     { label: "Kode Pembelian", key: "kode_pembelian" },
-    { label: "Customer", key: "customer_name" },
+    { label: "Customer", key: "customer" },
     { label: "Tanggal", key: "tanggal" },
     { label: "Tempo", key: "tempo" },
-    { label: "Total Hutang", key: "total_harga" },
+    { label: "Total Hutang", key: "total_hutang" },
     { label: "Sisa Hutang", key: "sisa_hutang" },
     { label: "Status", key: "status" },
   ];
 
   // 2. Membuat fungsi export data
-  const dataUntukEkspor = data.map((order) => {
+  const dataKredit = data.map((order, index) => {
     // Hitung sisa hutang
     const totalBayar = dataPembayaran.reduce((total, pembayaran) => {
       if (pembayaran.kode_pembelian === order.kode_pembelian) {
@@ -563,41 +610,84 @@ export default function DataKreditCustomer() {
       Number(order.total_harga) - totalBayar > 0
         ? Number(order.total_harga) - totalBayar
         : 0;
-    const status = sisaHutang > 0 ? "Belum Lunas" : "Lunas";
-
+    const status = sisaHutang > 0 ? "Hutang" : "Lunas";
     return {
       // 3. Masukkan data ke dalam array
+      no: index + 1,
       kode_pembelian: order.kode_pembelian,
-      customer_name:
-        order.customer?.nama_customer || "Customer Tidak Ditemukan",
+      customer: order.customer.nama_customer,
       tanggal: order.tanggal,
-      tempo: order.tempo || "-",
-      total_harga: `Rp. ${formatRupiah(order.total_harga)}`,
-      sisa_hutang: `Rp. ${formatRupiah(sisaHutang)}`,
+      tempo: order.tempo,
+      total_hutang: order.total_harga,
+      sisa_hutang: sisaHutang,
       status: status,
     };
   });
 
+  // 4. sekarang membuat export untuk Excel
+  const exportToExcel = () => {
+    // Siapkan data dalam format array of arrays
+    // Baris pertama adalah header
+    const dataWithHeaders = [
+      headers.map((h) => h.label),
+      ...dataKredit.map((item) => Object.values(item)),
+    ];
+
+    // Buat worksheet dari data
+    const ws = XLSX.utils.aoa_to_sheet(dataWithHeaders);
+
+    // Atur lebar kolom untuk memberikan "padding"
+    const wscols = [
+      // Kolom A: Nomer
+      { wch: 4 }, // Lebar 4 karakter
+      // Kolom B: Kode Pembelian
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom C: Customer
+      { wch: 30 }, // Lebar 20 karakter
+      // Kolom D: Tanggal
+      { wch: 15 }, // Lebar 15 karakter
+      // Kolom E: Tempo
+      { wch: 15 }, // Lebar 15 karakter
+      // Kolom F: Total Hutang
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom G: Sisa Hutang
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom H: Status
+      { wch: 20 }, // Lebar 20 karakter
+    ];
+
+    ws["!cols"] = wscols;
+
+    // Buat workbook dan tambahkan worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Kredit Customer");
+
+    // Simpan file
+    XLSX.writeFile(wb, "data-kredit-customer.xlsx");
+  };
   // Membuat fungsi export data
 
-  console.log(dataPembayaran);
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between">
-        <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
-        </div>
+        <form onSubmit={handleSearch}>
+          <div className="flex gap-x-2">
+            <Input
+              placeholder="Cari Data"
+              className="w-[40%]"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            ></Input>
+            <Button size="sm" type="submit">
+              Cari
+            </Button>
+          </div>
+        </form>
         <div className="flex gap-x-2">
           {/* Tombol Export */}
-          <CSVLink
-            data={dataUntukEkspor}
-            headers={headers}
-            filename={"data-pembelian.csv"}
-            className="bg-brand-500 rounded-xl px-4 py-2 text-white hover:bg-blue-700"
-          >
-            Export ke CSV
-          </CSVLink>
+          <Button size="sm" onClick={exportToExcel}>
+            Export Excel
+          </Button>
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
@@ -623,7 +713,7 @@ export default function DataKreditCustomer() {
                     isHeader
                     className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
                   >
-                    Termin
+                    Tanggal
                   </TableCell>
                   <TableCell
                     isHeader
@@ -717,8 +807,7 @@ export default function DataKreditCustomer() {
                         }, 0) || 0) >
                       0 ? (
                         <Badge color="error" size="sm" variant="solid">
-                          <span>Belum</span>
-                          <span>lunas</span>
+                          Hutang
                         </Badge>
                       ) : (
                         <Badge color="success" size="sm" variant="solid">

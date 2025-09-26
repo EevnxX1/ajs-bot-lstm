@@ -4,6 +4,7 @@ import React, { ReactNode } from "react";
 interface TableProps {
   children: ReactNode; // Table content (thead, tbody, etc.)
   className?: string; // Optional className for styling
+  id?: string;
 }
 
 // Props for TableHeader
@@ -32,8 +33,12 @@ interface TableCellProps {
 }
 
 // Table Component
-const Table: React.FC<TableProps> = ({ children, className }) => {
-  return <table className={`min-w-full  ${className}`}>{children}</table>;
+const Table: React.FC<TableProps> = ({ children, className, id }) => {
+  return (
+    <table className={`min-w-full ${className}`} id={id}>
+      {children}
+    </table>
+  );
 };
 
 // TableHeader Component

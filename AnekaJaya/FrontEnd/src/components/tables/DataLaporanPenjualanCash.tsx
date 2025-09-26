@@ -14,7 +14,7 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import Input from "../form/input/InputField";
 import Button from "../ui/button/Button";
-import { CSVLink } from "react-csv";
+import * as XLSX from "xlsx";
 
 const MySwal = withReactContent(Swal);
 
@@ -86,6 +86,8 @@ const handleProduk = (order: Order) => {
 
 export default function DataLaporanPenjualanCash() {
   const [data, setData] = useState<Order[]>([]);
+  const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
+  const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -100,7 +102,10 @@ export default function DataLaporanPenjualanCash() {
       },
     })
       .then((response) => response.json())
-      .then(setData)
+      .then((data) => {
+        setData(data);
+        setFullData(data);
+      })
       .catch((error) => console.error("Error fetching data:", error));
   }, []);
 
@@ -118,9 +123,42 @@ export default function DataLaporanPenjualanCash() {
   const totalPages = Math.ceil(data.length / itemsPerPage);
   // --- Pagination logic ---
 
+  // Fungsi untuk melakukan pencarian
+  const handleSearch = (e: React.FormEvent) => {
+    // matikan fungsi form submit denhgan e.preventDefault();
+    e.preventDefault();
+    if (searchText == "") {
+      setData(fullData);
+    } else {
+      const filteredData = fullData.filter((item) => {
+        return (
+          item.kode_pembelian
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.tanggal.toLowerCase().includes(searchText.toLowerCase()) ||
+          String(item.total_harga)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          String(item.total_bayar)
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          item.items.some((item) =>
+            item.produk.nama_produk
+              .toLowerCase()
+              .includes(searchText.toLowerCase()),
+          )
+        );
+      });
+      setData(filteredData);
+    }
+    console.log("search: ", searchText);
+  };
+  // Fungsi untuk melakukan pencarian
+
   // Membuat fungsi export data
   // 1. Membuat const pada headers
   const headers = [
+    { label: "No.", key: "no" },
     { label: "Kode Pembelian", key: "kode_pembelian" },
     { label: "Tanggal", key: "tanggal" },
     { label: "Total Harga", key: "total_harga" },
@@ -128,42 +166,83 @@ export default function DataLaporanPenjualanCash() {
   ];
 
   // 2. Membuat fungsi export data
-  const dataUntukEkspor = data.map((order) => {
+  const dataUntukEkspor = data.map((order, index) => {
     return {
       // 3. Masukkan data ke dalam array
+      no: index + 1,
       kode_pembelian: order.kode_pembelian,
       tanggal: order.tanggal,
-      total_harga: `Rp. ${formatRupiah(order.total_harga)}`,
+      total_harga: order.total_harga,
       total_bayar: order?.total_bayar
-        ? `Rp. ${formatRupiah(order.total_bayar)}`
+        ? order.total_bayar
         : "Total bayar tidak ditemukan",
     };
   });
 
+  // 4. sekarang membuat export untuk Excel
+  const exportToExcel = () => {
+    // Siapkan data dalam format array of arrays
+    // Baris pertama adalah header
+    const dataWithHeaders = [
+      headers.map((h) => h.label),
+      ...dataUntukEkspor.map((item) => Object.values(item)),
+    ];
+
+    // Buat worksheet dari data
+    const ws = XLSX.utils.aoa_to_sheet(dataWithHeaders);
+
+    // Atur lebar kolom untuk memberikan "padding"
+    const wscols = [
+      // Kolom A: Nomer
+      { wch: 4 }, // Lebar 4 karakter
+      // Kolom A: Kode Pembelian (label, tanggal, dll.)
+      { wch: 20 }, // Lebar 20 karakter
+      // Kolom B: Tanggal
+      { wch: 15 }, // Lebar 15 karakter
+      // Kolom C: Total Harga
+      { wch: 15 }, // Lebar 20 karakter
+      // Kolom D: Total Bayar
+      { wch: 15 }, // Lebar 20 karakter
+    ];
+
+    ws["!cols"] = wscols;
+
+    // Buat workbook dan tambahkan worksheet
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Penjualan");
+
+    // Simpan file
+    XLSX.writeFile(wb, "data-penjualan-cash.xlsx");
+  };
   // Membuat fungsi export data
+
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between">
-        <div className="flex gap-x-2">
-          <Input placeholder="Cari Data" className="w-[40%]"></Input>
-          <Button size="sm">Cari</Button>
-        </div>
+        <form onSubmit={handleSearch}>
+          <div className="flex gap-x-2">
+            <Input
+              placeholder="Cari Data"
+              className="w-[40%]"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+            ></Input>
+            <Button size="sm" type="submit">
+              Cari
+            </Button>
+          </div>
+        </form>
         <div className="flex gap-x-2">
           {/* Tombol Export */}
-          <CSVLink
-            data={dataUntukEkspor}
-            headers={headers}
-            filename={"data-penjualan-cash.csv"}
-            className="bg-brand-500 rounded-xl px-4 py-2 text-white hover:bg-blue-700"
-          >
-            Export ke CSV
-          </CSVLink>
+          <Button size="sm" onClick={exportToExcel}>
+            Export Excel
+          </Button>
         </div>
       </div>
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/[0.05] dark:bg-white/[0.03]">
         <div className="max-w-full overflow-x-auto">
           <div className="min-w-[800px]">
-            <Table>
+            <Table id="tabel-data-penjualan-cash">
               {/* Table Header */}
               <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
                 <TableRow>
