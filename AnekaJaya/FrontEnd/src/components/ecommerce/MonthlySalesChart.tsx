@@ -3,8 +3,15 @@ import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
 import { MoreDotIcon } from "@/icons";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
+
+interface Order {
+  grafik: {
+    tanggal: string;
+    total_harga: number;
+  }[];
+}
 
 // Dynamically import the ReactApexChart component
 const ReactApexChart = dynamic(() => import("react-apexcharts"), {
@@ -12,6 +19,55 @@ const ReactApexChart = dynamic(() => import("react-apexcharts"), {
 });
 
 export default function MonthlySalesChart() {
+  const [tanggalAwal, setTanggalAwal] = useState("");
+  const [tanggalAkhir, setTanggalAkhir] = useState("");
+  const [data, setData] = useState<Order["grafik"]>([]);
+  // ambil tanggal awal dan tanggal akhir untuk pertama kali
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tanggalAwal = params.get("tanggal_awal");
+    const tanggalAkhir = params.get("tanggal_akhir");
+    setTanggalAwal(String(tanggalAwal));
+    setTanggalAkhir(String(tanggalAkhir));
+  }, []);
+
+  // fetch api dashboard jika tanggal awal dan tanggal akhir ada
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (tanggalAwal && tanggalAkhir) {
+      fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/laba-rugi?tanggal_awal=${tanggalAwal}&tanggal_akhir=${tanggalAkhir}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+        .then((response) => response.json())
+        .then((data) => {
+          setData(data.grafik);
+        })
+        .catch((error) => console.error("Error fetching data:", error));
+    }
+  }, [tanggalAwal, tanggalAkhir]);
+
+  // Mengelompokkan data berdasarkan tanggal menggunakan reduce
+  const groupedData = data.reduce(
+    (acc, item) => {
+      const { tanggal, total_harga } = item;
+      const existingItem = acc.find((i) => i.tanggal === tanggal);
+      if (existingItem) {
+        existingItem.total_harga += total_harga;
+      } else {
+        acc.push({ tanggal, total_harga });
+      }
+      return acc;
+    },
+    [] as { tanggal: string; total_harga: number }[],
+  );
+
   const options: ApexOptions = {
     colors: ["#465fff"],
     chart: {
@@ -39,20 +95,7 @@ export default function MonthlySalesChart() {
       colors: ["transparent"],
     },
     xaxis: {
-      categories: [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-        "Oct",
-        "Nov",
-        "Dec",
-      ],
+      categories: groupedData.map((item) => item.tanggal),
       axisBorder: {
         show: false,
       },
@@ -91,10 +134,11 @@ export default function MonthlySalesChart() {
       },
     },
   };
+
   const series = [
     {
-      name: "Sales",
-      data: [168, 385, 201, 298, 187, 195, 291, 110, 215, 390, 280, 112],
+      name: "Total Penjualan",
+      data: groupedData.map((item) => item.total_harga),
     },
   ];
   const [isOpen, setIsOpen] = useState(false);
@@ -108,7 +152,7 @@ export default function MonthlySalesChart() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-5 pt-5 dark:border-gray-800 dark:bg-white/[0.03] sm:px-6 sm:pt-6">
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white px-5 pt-5 sm:px-6 sm:pt-6 dark:border-gray-800 dark:bg-white/[0.03]">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
           Monthly Sales
@@ -125,13 +169,13 @@ export default function MonthlySalesChart() {
           >
             <DropdownItem
               onItemClick={closeDropdown}
-              className="flex w-full font-normal text-left text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+              className="flex w-full rounded-lg text-left font-normal text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
             >
               View More
             </DropdownItem>
             <DropdownItem
               onItemClick={closeDropdown}
-              className="flex w-full font-normal text-left text-gray-500 rounded-lg hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+              className="flex w-full rounded-lg text-left font-normal text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
             >
               Delete
             </DropdownItem>
@@ -139,8 +183,8 @@ export default function MonthlySalesChart() {
         </div>
       </div>
 
-      <div className="max-w-full overflow-x-auto custom-scrollbar">
-        <div className="-ml-5 min-w-[650px] xl:min-w-full pl-2">
+      <div className="custom-scrollbar max-w-full overflow-x-auto">
+        <div className="-ml-5 min-w-[650px] pl-2 xl:min-w-full">
           <ReactApexChart
             options={options}
             series={series}
