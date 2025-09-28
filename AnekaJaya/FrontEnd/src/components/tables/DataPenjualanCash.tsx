@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   Table,
   TableBody,
@@ -13,6 +13,7 @@ import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import Input from "../form/input/InputField";
 import SearchableSelect from "../form/SearchableSelect";
+import Link from "next/link";
 
 const MySwal = withReactContent(Swal);
 
@@ -43,6 +44,12 @@ export default function DataPenjualanCash() {
   const [totalHarga, setTotalHarga] = useState(0);
   const [totalBayar, setTotalBayar] = useState("");
   const [totalKembalian, setTotalKembalian] = useState(0);
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  // Ubah objek menjadi string JSON
+  const invoiceString = JSON.stringify(dataPembelian);
+
+  // Penting: Encode string JSON agar aman untuk URL
+  const encodedInvoiceData = encodeURIComponent(invoiceString);
 
   //   untuk tanggal kita isi valuenya dengan tanggal saat ini
   useEffect(() => {
@@ -339,64 +346,26 @@ export default function DataPenjualanCash() {
         .then(async (res) => {
           // Periksa apakah respons berhasil (status 2xx)
           if (res.ok) {
-            // Jika berhasil, Redirect ke halaman cetak data invoice dengan data invoice sebagai parameter, tampilkan notifikasi sukses
-            // Ubah objek menjadi string JSON
-            const invoiceString = JSON.stringify(data);
-
-            // Penting: Encode string JSON agar aman untuk URL
-            const encodedInvoiceData = encodeURIComponent(invoiceString);
-
-            const originalWindow = window; // Dapatkan referensi window asli di awal
             Swal.fire({
               icon: "success",
               title: "Transaksi berhasil!",
-              text: "Pilih aksi selanjutnya untuk invoice ini.",
               background: "#23272a",
               color: "#fff",
-
-              // --- OPSI TOMBOL KUSTOM ---
-              showCancelButton: true, // Tampilkan tombol kedua (Cancel)
-              showConfirmButton: true, // Tampilkan tombol utama (Confirm)
-              confirmButtonText: "Cetak Data", // Teks untuk tombol Confirm
-              cancelButtonText: "Tutup", // Teks untuk tombol Cancel
-
-              // Opsional: Atur warna tombol
-              confirmButtonColor: "#3085d6", // Warna biru untuk Cetak
-              cancelButtonColor: "#d33", // Warna merah untuk Tutup
-              // --------------------------
-
-              // Hapus timer agar SweetAlert menunggu input pengguna
-              // timer: 2000,
             }).then((result) => {
-              // Logika dijalankan setelah pengguna menekan salah satu tombol
-
-              // 1. Jika pengguna menekan tombol "Cetak Data" (Confirm)
-              if (result.isConfirmed) {
-                const urlCetak = `../cetak_invoice?invoice=${encodedInvoiceData}`;
-
-                // Buka tab baru tanpa mengalihkan fokus (trik yang disarankan sebelumnya)
-                const newWindow = originalWindow.open(urlCetak, "_blank");
-
-                // Pindahkan fokus kembali ke window asli setelah jeda singkat
-                if (newWindow) {
-                  setTimeout(() => {
-                    originalWindow.focus();
-                  }, 50);
-                }
+              if (result.isConfirmed && linkRef.current) {
+                // Jika berhasil, Redirect ke halaman cetak data invoice dengan data invoice sebagai parameter, tampilkan notifikasi sukses
+                linkRef.current.click();
+                setTimeout(() => {
+                  setDataPembelian(() => ({
+                    tanggal: new Date().toISOString().split("T")[0],
+                    total_bayar: "",
+                    items: [],
+                  }));
+                  setTotalBayar("");
+                  setTotalHarga(0);
+                  setTotalKembalian(0);
+                }, 1500);
               }
-
-              // 2. Jika pengguna menekan tombol "Tutup" (atau Confirm sudah selesai)
-              // Logika pembersihan state tetap berjalan di sini
-
-              // Hilangkan data sementara
-              setDataPembelian({
-                tanggal: new Date().toISOString().split("T")[0],
-                total_bayar: "",
-                items: [],
-              });
-              setTotalHarga(0);
-              setProduk([]);
-              setTotalKembalian(0);
             });
             // Hapus 'return;' di sini karena SweetAlert sudah menangani alurnya.
             return;
@@ -687,6 +656,11 @@ export default function DataPenjualanCash() {
           >
             Simpan Transaksi
           </Button>
+          <Link
+            ref={linkRef}
+            href={`../cetak_invoice?invoice=${encodedInvoiceData}`}
+            target="_blank"
+          ></Link>
         </div>
       </div>
     </div>

@@ -101,21 +101,37 @@ const CetakInvoicePage = () => {
         {`
           @media print {
             @page {
-              size: A4 portrait; /* Ini yang memaksa Potrait */
-              margin: 2cm;
+              /* Mengatur ukuran kertas kustom. Lebar 75mm, Tinggi auto (kertas gulungan)*/
+              size: 75mm auto;
+
+              /* Mengatur margin cetak menjadi sangat kecil atau nol */
+              margin: 0;
+              padding: 0;
+            }
+
+            /*Terapkan margin nol ke body dan elemen utama lainnya */
+            body {
+              margin: 0 !important;
+              padding: 0 !important;
+            }
+
+            /* Pastikan elemen cetak tidak meluber */
+            .invoice-container {
+              width: 75mm;
+              max-width: 75mm;
             }
           }
         `}
       </style>
-      <section>
+      <section className="invoice-container m-auto">
         <div className="border-b-2 border-dashed border-black py-5 text-center">
-          <h1 className="text-4xl">ANEKA JAYA SPORT</h1>
-          <p>
-            l. Petratean, no2, Kec. Pekalipan, Kota Cirebon, Jawa Barat 45117
+          <h1 className="mb-3 text-4xl">ANEKA JAYA SPORT</h1>
+          <p className="text-sm">
+            Jl. Petratean, no2, Kec. Pekalipan, Kota Cirebon, Jawa Barat 45117
           </p>
-          <p>Telp: 0857-2304-1623</p>
+          <p className="text-sm">Telp: 0857-2304-1623</p>
         </div>
-        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-xl">
+        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-sm">
           <div className="flex justify-between">
             <h1>Tanggal Pembayaran</h1>
             <p>{invoiceData.tanggal}</p>
@@ -127,10 +143,10 @@ const CetakInvoicePage = () => {
             </p>
           </div>
         </div>
-        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-xl">
+        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-sm">
           {invoiceData.items.map((item, index) => (
             <div key={index} className="flex justify-between">
-              <div>
+              <div className="w-[40%]">
                 <h1>
                   {index + 1}.{" "}
                   {
@@ -138,7 +154,7 @@ const CetakInvoicePage = () => {
                       ?.nama_produk
                   }
                 </h1>
-                <p>
+                <p className="uppercase">
                   {item.qty}{" "}
                   {
                     produk.find((p) => p.kode_produk === item.kode_produk)
@@ -153,12 +169,12 @@ const CetakInvoicePage = () => {
                   )}
                 </p>
               </div>
-              <div>
-                <div className="flex justify-end gap-x-5">
+              <div className="flex flex-col gap-y-3">
+                <div className="flex flex-col items-end gap-x-5">
                   <h1>Diskon</h1>
                   <p>{item.diskon}%</p>
                 </div>
-                <div className="flex justify-end gap-x-5">
+                <div className="flex flex-col items-end gap-x-5">
                   <h1>Total Harga</h1>
                   <p>
                     Rp.{" "}
@@ -181,7 +197,7 @@ const CetakInvoicePage = () => {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-y-2 border-b-2 border-dashed border-black py-5 text-2xl">
+        <div className="flex flex-col gap-y-2 border-b-2 border-dashed border-black py-5 text-sm">
           <div className="flex justify-between">
             <h1>Total</h1>
             <h1>
@@ -228,8 +244,10 @@ const CetakInvoicePage = () => {
             </p>
           </div>
         </div>
-        <div className="pt-10 text-center text-3xl">
-          <h1>Terimakasih Telah Berbelanja</h1>
+        <div className="pt-6 text-center text-xl">
+          <h1>
+            Terimakasih <hr /> Telah Berbelanja
+          </h1>
         </div>
       </section>
     </>
