@@ -22,8 +22,6 @@ return new class extends Migration
             $table->integer('harga_customer');
             $table->softDeletes();
             $table->timestamps();
-
-            $table->foreign('kode_kategori')->references('kode_kategori')->on('kategori');
         });
     }
 
