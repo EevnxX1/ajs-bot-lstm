@@ -20,7 +20,7 @@ export const SearchDate = ({}) => {
       const firstDayOfMonth = new Date(
         now.getFullYear(),
         now.getMonth(),
-        now.getDay() - 4,
+        now.getDay(),
       );
       const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
       params.set("tanggal_awal", firstDayOfMonth.toISOString().split("T")[0]);
@@ -81,7 +81,7 @@ export const SearchDate = ({}) => {
           className="flex items-end justify-between"
           onSubmit={handleSubmit}
         >
-          <div className="w-[40%]">
+          <div className="w-[44%]">
             <DatePicker
               id="tanggalAwal"
               label="Tanggal Awal"
@@ -93,7 +93,7 @@ export const SearchDate = ({}) => {
               }}
             />
           </div>
-          <div className="w-[40%]">
+          <div className="w-[44%]">
             <DatePicker
               id="tanggalAkhir"
               label="Tanggal Akhir"

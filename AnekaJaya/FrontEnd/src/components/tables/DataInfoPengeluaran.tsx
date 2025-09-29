@@ -31,6 +31,7 @@ export default function DataInfoPengeluaran() {
   const [searchText, setSearchText] = useState(""); // State untuk menyimpan teks pencarian
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const MaxVisiblePages = 5; // Batas maksimal tombol yang ingin ditampilkan (misalnya 5)
   const [data, setData] = useState<Order[]>([]);
 
   // fetch data supplier from api
@@ -57,6 +58,40 @@ export default function DataInfoPengeluaran() {
   const currentItems = data.slice(indexOfFirstItem, indexOfLastItem);
   const totalPages = Math.ceil(data.length / itemsPerPage);
 
+  // FUNGSI BARU: Menghitung rentang halaman yang akan ditampilkan
+  const getPaginationRange = () => {
+    // Tentukan jumlah tombol yang harus ditampilkan di sekitar halaman saat ini
+    const half = Math.floor(MaxVisiblePages / 2);
+    let startPage = Math.max(1, currentPage - half);
+    let endPage = Math.min(totalPages, currentPage + half);
+
+    // Jika jumlah halaman kurang dari MaxVisiblePages, tampilkan semua
+    if (totalPages <= MaxVisiblePages) {
+      startPage = 1;
+      endPage = totalPages;
+    }
+    // Jika di awal dan kekurangan tombol di kanan, geser ke kanan
+    else if (currentPage <= half) {
+      startPage = 1;
+      endPage = MaxVisiblePages;
+    }
+    // Jika di akhir dan kekurangan tombol di kiri, geser ke kiri
+    else if (currentPage + half >= totalPages) {
+      startPage = totalPages - MaxVisiblePages + 1;
+      endPage = totalPages;
+    }
+
+    // Buat array dari rentang halaman (misalnya [3, 4, 5, 6, 7])
+    const range = [];
+    for (let i = startPage; i <= endPage; i++) {
+      range.push(i);
+    }
+    return range;
+  };
+
+  const pageRange = getPaginationRange();
+  // --- Pagination logic ---
+
   // Format rupiah
   function formatRupiah(value: string | number) {
     const numberString = value.toString().replace(/\D/g, "");
@@ -67,6 +102,7 @@ export default function DataInfoPengeluaran() {
   const handleSearch = (e: React.FormEvent) => {
     // matikan fungsi form submit denhgan e.preventDefault();
     e.preventDefault();
+    setCurrentPage(1);
     if (searchText == "") {
       setData(fullData);
     } else {
@@ -322,7 +358,7 @@ export default function DataInfoPengeluaran() {
           </div>
         </div>
       </div>
-      <div className="dark:bg-brand-500 mt-5 flex items-center self-center rounded-xl bg-white text-black">
+      <div className="dark:bg-brand-500 mt-5 flex cursor-none items-center self-center rounded-xl bg-white text-black dark:text-white">
         <button
           className="flex h-10 w-12 cursor-pointer items-center justify-center disabled:opacity-50"
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
@@ -336,18 +372,22 @@ export default function DataInfoPengeluaran() {
             className="w-3"
           ></Image>
         </button>
-        {[...Array(totalPages)].map((_, i) => (
-          <button
-            key={i}
-            className={clsx(
-              "flex h-10 w-10 cursor-pointer items-center justify-center border border-white/15",
-              currentPage === i + 1 ? "bg-blue-500 text-white" : "",
-            )}
-            onClick={() => setCurrentPage(i + 1)}
-          >
-            <p>{i + 1}</p>
-          </button>
-        ))}
+        {pageRange.map(
+          (
+            pageNumber, // Ganti dengan array pageRange
+          ) => (
+            <button
+              key={pageNumber} // Gunakan pageNumber sebagai key
+              className={clsx(
+                "flex h-10 w-10 cursor-pointer items-center justify-center border border-white/15",
+                currentPage === pageNumber ? "bg-blue-500 text-white" : "", // Bandingkan dengan pageNumber
+              )}
+              onClick={() => setCurrentPage(pageNumber)}
+            >
+              <p>{pageNumber}</p>
+            </button>
+          ),
+        )}
         <button
           className="flex h-10 w-12 cursor-pointer items-center justify-center disabled:opacity-50"
           onClick={() =>

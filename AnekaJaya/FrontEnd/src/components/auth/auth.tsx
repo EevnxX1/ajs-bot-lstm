@@ -110,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.status === 201 || res.status === 200) {
       setToken(data.token); // Simpan token di state
       localStorage.setItem("token", data.token); // Simpan token di localStorage
+      localStorage.setItem("role", data.user.role);
       router.push("/"); // Arahkan ke halaman utama
     } else {
       throw new Error(data.message || "Login failed"); // Lempar error jika gagal
@@ -152,6 +153,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       setToken(null);
       localStorage.removeItem("token");
+      localStorage.removeItem("role");
       // Hapus dari localStorage
       router.push("/signin"); // Arahkan ke login
     }

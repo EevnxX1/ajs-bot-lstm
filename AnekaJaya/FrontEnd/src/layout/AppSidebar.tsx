@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
-  CalenderIcon,
   ChevronDownIcon,
   GridIcon,
   HorizontaLDots,
   UserCircleIcon,
   FolderIcon,
+  GroupIcon,
 } from "../icons/index";
 
 type NavItem = {
@@ -19,71 +19,122 @@ type NavItem = {
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
-const navItems: NavItem[] = [
-  {
-    icon: <GridIcon />,
-    name: "Dashboard",
-    subItems: [{ name: "Data Dashboard", path: "/", pro: false }],
-  },
-  {
-    icon: <GridIcon />,
-    name: "Penjualan Cash",
-    subItems: [
-      { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
-      { name: "Data Penjualan", path: "/penjualan_cash/laporan", pro: false },
-    ],
-  },
-  {
-    icon: <GridIcon />,
-    name: "Penjualan Kredit",
-    subItems: [
-      { name: "Menu Kasir", path: "/pembelian_kredit", pro: false },
-      { name: "Data Penjualan", path: "/pembelian_kredit/laporan", pro: false },
-      { name: "Retur Penjualan", path: "/pembelian_kredit/retur", pro: false },
-    ],
-  },
-  {
-    icon: <GridIcon />,
-    name: "Pembelian Supplier",
-    subItems: [
-      { name: "Pembelian", path: "/pembelian", pro: false },
-      { name: "Data Pembelian", path: "/pembelian/laporan", pro: false },
-      { name: "Retur Pembelian", path: "/pembelian/retur", pro: false },
-    ],
-  },
-  {
-    icon: <GridIcon />,
-    name: "Pengeluaran Lain",
-    subItems: [
-      { name: "Biaya", path: "/pengeluaran", pro: false },
-      { name: "Data Pengeluaran", path: "/pengeluaran/info", pro: false },
-    ],
-  },
-  {
-    icon: <FolderIcon />,
-    name: "Stok",
-    path: "/stok",
-  },
-  {
-    icon: <CalenderIcon />,
-    name: "Customer",
-    path: "/customer",
-  },
-  {
-    icon: <CalenderIcon />,
-    name: "Supplier",
-    path: "/supplier",
-  },
-  {
-    icon: <UserCircleIcon />,
-    name: "User Profile",
-    path: "/profile",
-  },
-];
-
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    setRole(String(localStorage.getItem("role")));
+  }, []);
+
+  const navItems: NavItem[] =
+    role === "admin"
+      ? [
+          {
+            icon: <GridIcon />,
+            name: "Dashboard",
+            subItems: [{ name: "Data Dashboard", path: "/", pro: false }],
+          },
+          {
+            icon: <GridIcon />,
+            name: "Penjualan Cash",
+            subItems: [
+              { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
+              {
+                name: "Data Penjualan",
+                path: "/penjualan_cash/laporan",
+                pro: false,
+              },
+            ],
+          },
+          {
+            icon: <GridIcon />,
+            name: "Penjualan Kredit",
+            subItems: [
+              { name: "Menu Kasir", path: "/pembelian_kredit", pro: false },
+              {
+                name: "Data Penjualan",
+                path: "/pembelian_kredit/laporan",
+                pro: false,
+              },
+              {
+                name: "Retur Penjualan",
+                path: "/pembelian_kredit/retur",
+                pro: false,
+              },
+            ],
+          },
+          {
+            icon: <GridIcon />,
+            name: "Pembelian Supplier",
+            subItems: [
+              { name: "Pembelian", path: "/pembelian", pro: false },
+              {
+                name: "Data Pembelian",
+                path: "/pembelian/laporan",
+                pro: false,
+              },
+              { name: "Retur Pembelian", path: "/pembelian/retur", pro: false },
+            ],
+          },
+          {
+            icon: <GridIcon />,
+            name: "Pengeluaran Lain",
+            subItems: [
+              { name: "Biaya", path: "/pengeluaran", pro: false },
+              {
+                name: "Data Pengeluaran",
+                path: "/pengeluaran/info",
+                pro: false,
+              },
+            ],
+          },
+          {
+            icon: <FolderIcon />,
+            name: "Stok",
+            path: "/stok",
+          },
+          {
+            icon: <GroupIcon />,
+            name: "Customer",
+            path: "/customer",
+          },
+          {
+            icon: <GroupIcon />,
+            name: "Supplier",
+            path: "/supplier",
+          },
+          {
+            icon: <UserCircleIcon />,
+            name: "User Profile",
+            path: "/profile",
+          },
+        ]
+      : [
+          {
+            icon: <GridIcon />,
+            name: "Dashboard",
+            subItems: [{ name: "Data Dashboard", path: "/", pro: false }],
+          },
+          {
+            icon: <GridIcon />,
+            name: "Penjualan Cash",
+            subItems: [
+              { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
+              {
+                name: "Data Penjualan",
+                path: "/penjualan_cash/laporan",
+                pro: false,
+              },
+            ],
+          },
+          {
+            icon: <UserCircleIcon />,
+            name: "User Profile",
+            path: "/profile",
+          },
+        ];
 
   const renderMenuItems = (
     navItems: NavItem[],

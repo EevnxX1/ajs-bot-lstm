@@ -1,10 +1,10 @@
 "use client";
-import Image from "next/image";
 import React, { useState, useEffect } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useAuth } from "../auth/auth";
 import Swal from "sweetalert2";
+import { UserCircleIcon } from "@/icons";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
@@ -71,13 +71,8 @@ export default function UserDropdown() {
         onClick={toggleDropdown}
         className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400"
       >
-        <span className="mr-3 h-11 w-11 overflow-hidden rounded-full">
-          <Image
-            width={44}
-            height={44}
-            src="/images/user/owner.jpg"
-            alt="User"
-          />
+        <span className="mr-3 flex scale-[160%] items-center justify-center overflow-hidden rounded-full">
+          <UserCircleIcon />
         </span>
 
         <span className="text-theme-sm mr-1 block font-medium">

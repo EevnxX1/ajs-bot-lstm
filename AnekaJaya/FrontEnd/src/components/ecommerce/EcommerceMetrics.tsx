@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import Badge from "../ui/badge/Badge";
-import { ArrowDownIcon, ArrowUpIcon, BoxIconLine, GroupIcon } from "@/icons";
+import { BoxIconLine, GroupIcon, DollarLineIcon } from "@/icons";
 
 // buat interface data
 interface Order {
@@ -28,6 +27,11 @@ export const EcommerceMetrics = () => {
   const [supplier, setSupplier] = useState("");
   const [stokMenipis, setStokMenipis] = useState("");
   const [stokHabis, setStokHabis] = useState("");
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    setRole(String(localStorage.getItem("role")));
+  }, []);
 
   // ambil tanggal awal dan tanggal akhir untuk pertama kali
   useEffect(() => {
@@ -73,12 +77,12 @@ export const EcommerceMetrics = () => {
     return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
-  return (
+  return role === "admin" ? (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <GroupIcon className="size-6 text-gray-800 dark:text-white/90" />
+          <DollarLineIcon className="text-gray-800 dark:text-white/90" />
         </div>
 
         <div className="mt-5 flex items-end justify-between">
@@ -90,10 +94,6 @@ export const EcommerceMetrics = () => {
               Rp. {formatRupiah(labaRugi)}
             </h4>
           </div>
-          <Badge color="success">
-            <ArrowUpIcon />
-            11.01%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
@@ -101,7 +101,7 @@ export const EcommerceMetrics = () => {
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+          <DollarLineIcon className="text-gray-800 dark:text-white/90" />
         </div>
         <div className="mt-5 flex items-end justify-between">
           <div>
@@ -112,18 +112,13 @@ export const EcommerceMetrics = () => {
               Rp. {formatRupiah(penjualanTunai)}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+          <DollarLineIcon className="text-gray-800 dark:text-white/90" />
         </div>
         <div className="mt-5 flex items-end justify-between">
           <div>
@@ -134,18 +129,13 @@ export const EcommerceMetrics = () => {
               Rp. {formatRupiah(penjualanKredit)}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+          <DollarLineIcon className="text-gray-800 dark:text-white/90" />
         </div>
         <div className="mt-5 flex items-end justify-between">
           <div>
@@ -156,18 +146,13 @@ export const EcommerceMetrics = () => {
               Rp. {formatRupiah(pengeluaran)}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+          <GroupIcon className="size-6 text-gray-800 dark:text-white/90" />
         </div>
         <div className="mt-5 flex items-end justify-between">
           <div>
@@ -178,18 +163,13 @@ export const EcommerceMetrics = () => {
               {customer}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+          <GroupIcon className="size-6 text-gray-800 dark:text-white/90" />
         </div>
         <div className="mt-5 flex items-end justify-between">
           <div>
@@ -200,11 +180,6 @@ export const EcommerceMetrics = () => {
               {supplier}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
@@ -222,11 +197,6 @@ export const EcommerceMetrics = () => {
               {stokMenipis}
             </h4>
           </div>
-
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}
@@ -244,11 +214,27 @@ export const EcommerceMetrics = () => {
               {stokHabis}
             </h4>
           </div>
+        </div>
+      </div>
+      {/* <!-- Metric Item End --> */}
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 gap-4">
+      {/* <!-- Metric Item Start --> */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
+          <DollarLineIcon className="text-gray-800 dark:text-white/90" />
+        </div>
 
-          <Badge color="error">
-            <ArrowDownIcon className="text-error-500" />
-            9.05%
-          </Badge>
+        <div className="mt-5 flex items-end justify-between">
+          <div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Penjualan Cash
+            </span>
+            <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
+              Rp. {formatRupiah(penjualanTunai)}
+            </h4>
+          </div>
         </div>
       </div>
       {/* <!-- Metric Item End --> */}

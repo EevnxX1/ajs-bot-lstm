@@ -253,7 +253,7 @@ export default function DataPembelianKredit({
 
     // Tampilkan modal SweetAlert2 dengan form create di dalamnya
     await MySwal.fire({
-      title: "Create Data Pembelian Kredit",
+      title: "Create Data Penjualan Kredit",
       html: <CreateForm />,
       showConfirmButton: false,
       showCancelButton: false,
