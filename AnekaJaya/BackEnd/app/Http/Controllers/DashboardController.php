@@ -74,6 +74,10 @@ class DashboardController extends Controller
             ->whereBetween('tanggal', [$awal, $akhir])
             ->get();
 
+            $grafikPengeluaran = Pengeluaran::withoutTrashed()
+            ->whereBetween('tanggal', [$awal, $akhir])
+            ->get();
+
             return response()->json([
                 'periode' => "$awal s/d $akhir",
                 'laba_rugi' => $labaRugi,
@@ -85,6 +89,7 @@ class DashboardController extends Controller
                 'stok_menipis' => $stokMenipis,
                 'stok_habis' => $stokHabis,
                 'grafik' => $grafik,
+                'grafik_pengeluaran' => $grafikPengeluaran
             ]);
         } catch (\Exception $e) {
             Log::error('Gagal hitung laba rugi: ' . $e->getMessage());
