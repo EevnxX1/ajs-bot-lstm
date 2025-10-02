@@ -256,34 +256,22 @@ export default function DataHistoriPembelianCustomer({
                       Rp. {formatRupiah(order.total_harga)}
                     </TableCell>
                     <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {order.termin === null ? (
-                        <Badge color="success" size="sm" variant="solid">
-                          Lunas
-                        </Badge>
-                      ) : dataPembayaran.find(
-                          (pembayaran) =>
-                            pembayaran.kode_pembelian === order.kode_pembelian,
-                        ) ? (
-                        <div>
-                          {Number(order.total_harga) -
-                            (dataPembayaran.find(
-                              (pembayaran) =>
-                                pembayaran.kode_pembelian ===
-                                order.kode_pembelian,
-                            )?.jumlah_bayar || 0) >
-                          0 ? (
-                            <Badge color="error" size="sm" variant="solid">
-                              Belum Lunas
-                            </Badge>
-                          ) : (
-                            <Badge color="success" size="sm" variant="solid">
-                              Lunas
-                            </Badge>
-                          )}
-                        </div>
-                      ) : (
+                      {Number(order.total_harga) -
+                        (dataPembayaran.reduce((total, pembayaran) => {
+                          if (
+                            pembayaran.kode_pembelian === order.kode_pembelian
+                          ) {
+                            return total + pembayaran.jumlah_bayar;
+                          }
+                          return total;
+                        }, 0) || 0) >
+                      0 ? (
                         <Badge color="error" size="sm" variant="solid">
                           Belum Lunas
+                        </Badge>
+                      ) : (
+                        <Badge color="success" size="sm" variant="solid">
+                          Lunas
                         </Badge>
                       )}
                     </TableCell>

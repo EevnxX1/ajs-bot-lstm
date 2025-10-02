@@ -32,6 +32,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState<Option | null>(null);
+  const [ket, setKet] = useState("Loading...");
 
   // Set default value saat mount
   React.useEffect(() => {
@@ -42,6 +43,14 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
       }
     }
   }, [defaultValue, options]);
+
+  // jika sudah 15 detik ketnya yaitu tidak ada data maka tampilkan loading
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setKet("Data Tidak Ditemukan");
+    }, 10000);
+    return () => clearInterval(interval);
+  }, []);
 
   // Filter options berdasarkan input
   const filteredOptions = options.filter((opt) =>
@@ -104,7 +113,7 @@ const SearchableSelect: React.FC<SearchableSelectProps> = ({
               ))
             ) : (
               <li className="px-3 py-2 text-sm text-gray-400 dark:text-gray-500">
-                Tidak ada hasil
+                {ket}
               </li>
             )}
           </ul>

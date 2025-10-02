@@ -190,7 +190,10 @@ export default function DetailSupplier() {
       <ComponentCard title={`Histori Pembelian Dari Supplier`} className="mb-5">
         <DataHistoriPembelian kode_supplier={kodeSupplier} />
       </ComponentCard>
-      <ComponentCard title={`Histori Pembayaran Hutang`} className="mb-5">
+      <ComponentCard
+        title={`Histori Pembayaran Hutang Supplier`}
+        className="mb-5"
+      >
         <DataHistoriPembayaranHutang kode_supplier={kodeSupplier} />
       </ComponentCard>
     </div>

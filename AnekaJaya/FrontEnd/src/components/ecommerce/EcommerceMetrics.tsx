@@ -91,7 +91,10 @@ export const EcommerceMetrics = () => {
               Laba Rugi
             </span>
             <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
-              Rp. {formatRupiah(labaRugi)}
+              Rp.{" "}
+              {Number(labaRugi) < 0
+                ? `-${formatRupiah(labaRugi)}`
+                : formatRupiah(labaRugi)}
             </h4>
           </div>
         </div>

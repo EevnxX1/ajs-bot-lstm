@@ -188,10 +188,16 @@ export default function DetailCustomer() {
           </div>
         </form>
       </ComponentCard>
-      <ComponentCard title={`Histori Pembelian Dari Supplier`} className="mb-5">
+      <ComponentCard
+        title={`Histori Penjualan Kredit Customer`}
+        className="mb-5"
+      >
         <DataHistoriPembelianCustomer kode_customer={kodeCustomer} />
       </ComponentCard>
-      <ComponentCard title={`Histori Pembayaran Hutang`} className="mb-5">
+      <ComponentCard
+        title={`Histori Pembayaran Hutang Customer`}
+        className="mb-5"
+      >
         <DataHistoriPembayaranHutangCustomer kode_customer={kodeCustomer} />
       </ComponentCard>
     </div>
