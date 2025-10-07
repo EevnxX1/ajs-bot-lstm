@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { InfoIcon } from "@/icons";
+import { InfoIcon, FileIcon } from "@/icons";
 import Image from "next/image";
 import clsx from "clsx";
 import Swal from "sweetalert2";
@@ -15,6 +15,7 @@ import withReactContent from "sweetalert2-react-content";
 import Input from "../form/input/InputField";
 import Button from "../ui/button/Button";
 import * as XLSX from "xlsx";
+import Link from "next/link";
 
 const MySwal = withReactContent(Swal);
 
@@ -37,7 +38,11 @@ interface Order {
 
 // modal detail barang yang di beli
 const handleProduk = (order: Order) => {
-  console.log("data = ", order);
+  // format rupiah
+  function formatRupiah(value: string | number) {
+    const numberString = value.toString().replace(/\D/g, "");
+    return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
 
   MySwal.fire({
     background: "#23272a",
@@ -68,7 +73,7 @@ const handleProduk = (order: Order) => {
             </div>
             <div className="mb-3 flex w-full items-center justify-between">
               <h2>Diskon</h2>
-              <p>{item?.diskon ? item.diskon : 0}%</p>
+              <p>Rp. {formatRupiah(item?.diskon ? item.diskon : 0)}</p>
             </div>
             <div className="mb-3 flex w-full items-center justify-between">
               <h2>Qty</h2>
@@ -332,13 +337,29 @@ export default function DataLaporanPenjualanCash() {
                         ? "total bayar tidak ditemukan"
                         : `Rp. ${formatRupiah(order.total_bayar)}`}
                     </TableCell>
-                    <div className="mt-3 pl-6">
+                    <div className="mt-2 flex pl-2">
                       <button
                         onClick={() => handleProduk(order)}
-                        className={"text-brand-500 scale-[85%] cursor-pointer"}
+                        className={
+                          "text-brand-500 mb-1 scale-[85%] cursor-pointer"
+                        }
                       >
                         <InfoIcon />
                       </button>
+                      <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
+                      <Link
+                        href={`../cetak_invoice?kode_invoice=${order.kode_pembelian}`}
+                        target="_blank"
+                      >
+                        <button
+                          title="Detail Pembayaran"
+                          className={
+                            "text-brand-500 scale-[85%] cursor-pointer"
+                          }
+                        >
+                          <FileIcon />
+                        </button>
+                      </Link>
                     </div>
                   </TableRow>
                 ))}

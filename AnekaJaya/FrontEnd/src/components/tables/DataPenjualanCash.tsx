@@ -45,11 +45,6 @@ export default function DataPenjualanCash() {
   const [totalBayar, setTotalBayar] = useState("");
   const [totalKembalian, setTotalKembalian] = useState(0);
   const linkRef = useRef<HTMLAnchorElement>(null);
-  // Ubah objek menjadi string JSON
-  const invoiceString = JSON.stringify(dataPembelian);
-
-  // Penting: Encode string JSON agar aman untuk URL
-  const encodedInvoiceData = encodeURIComponent(invoiceString);
 
   //   untuk tanggal kita isi valuenya dengan tanggal saat ini
   useEffect(() => {
@@ -142,10 +137,9 @@ export default function DataPenjualanCash() {
       // jika user mengetik qty, maka kalikan dengan harga barang itu
       useEffect(() => {
         if (qty && harga && diskon) {
-          const persen = parseInt(diskon) / 100;
-          const total =
-            (Number(harga) - Number(harga) * persen) * parseInt(qty);
-          setTotal(total.toString());
+          const diskonPerbarang = parseInt(harga) - parseInt(diskon);
+          const total = parseInt(qty) * diskonPerbarang;
+          return setTotal(total.toString());
         }
       }, [qty, harga, diskon]);
 
@@ -200,14 +194,13 @@ export default function DataPenjualanCash() {
           </div>
           <div className="mb-5 text-left">
             <label>Diskon</label>
-            <div className="flex items-center gap-x-2">
+            <div className="flex items-center gap-x-1">
               <Input
-                value={diskon}
-                type="number"
-                onChange={(e) => setDiskon(e.target.value)}
+                value={formatRupiah(diskon)}
+                onChange={(e) => setDiskon(e.target.value.replace(/\D/g, ""))}
                 className="mt-1 text-white"
               />
-              <span className="text-2xl">%</span>
+              <span className="text-lg">Per Barang</span>
             </div>
           </div>
           <div className="mb-5 text-left">
@@ -407,9 +400,7 @@ export default function DataPenjualanCash() {
         items.qty *
           ((produk.find((item) => item.kode_produk === items.kode_produk)
             ?.harga_customer as number) -
-            (produk.find((item) => item.kode_produk === items.kode_produk)
-              ?.harga_customer as number) *
-              (items.diskon / 100)),
+            items.diskon),
       0,
     );
     setTotalHarga(totalHarga);
@@ -560,7 +551,7 @@ export default function DataPenjualanCash() {
                           {order.qty}
                         </TableCell>
                         <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                          {order.diskon}%
+                          Rp. {formatRupiah(String(order.diskon))}
                         </TableCell>
                         <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           Rp.{" "}
@@ -572,11 +563,7 @@ export default function DataPenjualanCash() {
                                   (item) =>
                                     item.kode_produk === order.kode_produk,
                                 )?.harga_customer as number) -
-                                  (produk.find(
-                                    (item) =>
-                                      item.kode_produk === order.kode_produk,
-                                  )?.harga_customer as number) *
-                                    (order.diskon / 100)),
+                                  order.diskon),
                             ),
                           )}
                         </TableCell>
@@ -656,11 +643,7 @@ export default function DataPenjualanCash() {
           >
             Simpan Transaksi
           </Button>
-          <Link
-            ref={linkRef}
-            href={`../cetak_invoice?invoice=${encodedInvoiceData}`}
-            target="_blank"
-          ></Link>
+          <Link ref={linkRef} href={`../cetak_invoice`} target="_blank"></Link>
         </div>
       </div>
     </div>

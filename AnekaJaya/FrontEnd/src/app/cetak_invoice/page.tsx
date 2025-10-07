@@ -5,30 +5,24 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState } from "react";
 
 // ... (Interface ItemData dan InvoiceData tetap sama) ...
-interface ItemData {
-  kode_produk: string;
-  qty: number;
-  diskon: number;
-}
-interface InvoiceData {
-  tanggal: string;
-  total_bayar: string;
-  items: ItemData[];
-}
-
-interface produk {
-  kode_produk: string;
+interface itemData {
   nama_produk: string;
-  harga_customer: number;
   satuan: string;
+  qty: number;
+  harga: number;
+  diskon: number;
+  subtotal: number;
 }
 
 const CetakInvoicePage = () => {
   const searchParams = useSearchParams();
-  const invoiceParam = searchParams.get("invoice");
-
-  const [produk, setProduk] = useState<produk[]>([]);
-  const [invoiceData, setInvoiceData] = useState<InvoiceData | null>(null);
+  const invoiceParam = searchParams.get("kode_invoice");
+  const [tanggal, setTanggal] = useState("");
+  const [kodePembelian, setKodePembelian] = useState("");
+  const [totalHarga, setTotalHarga] = useState("");
+  const [totalBayar, setTotalBayar] = useState("");
+  const [jamBayar, setJamBayar] = useState("");
+  const [data, setData] = useState<itemData[]>([]);
 
   //   // STATE BARU: Penanda bahwa data sudah valid dan siap dicetak
   //   const [isReadyToPrint, setIsReadyToPrint] = useState(false);
@@ -38,33 +32,59 @@ const CetakInvoicePage = () => {
     // Logika loading data invoice
     if (invoiceParam) {
       try {
-        const decodedInvoice = decodeURIComponent(invoiceParam);
-        const dataObject = JSON.parse(decodedInvoice) as InvoiceData;
-        setInvoiceData(dataObject);
+        fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/invoice-tunai/${invoiceParam}`,
+          {
+            headers: {
+              Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+          },
+        )
+          .then((res) => res.json())
+          .then((data) => {
+            setData(data.items);
+            setTanggal(data.tanggal);
+            setKodePembelian(data.kode_pembelian);
+            setTotalHarga(data.total_harga);
+            setTotalBayar(data.total_bayar);
+            setJamBayar(data.jam_bayar);
+          });
+      } catch (error) {
+        console.error("Gagal memproses data invoice:", error);
+      }
+    } else {
+      try {
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/invoice-tunai`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            setData(data.items);
+            setTanggal(data.tanggal);
+            setKodePembelian(data.kode_pembelian);
+            setTotalHarga(data.total_harga);
+            setTotalBayar(data.total_bayar);
+            setJamBayar(data.jam_bayar);
+          });
       } catch (error) {
         console.error("Gagal memproses data invoice:", error);
       }
     }
-
-    // Logika loading data produk (Jalankan fetch di sini)
-    const token = localStorage.getItem("token");
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/produk`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.json())
-      .then((dataProduk) => {
-        setProduk(dataProduk);
-      })
-      .catch((err) => console.error(err));
   }, [invoiceParam]); // Hanya bergantung pada invoiceParam (URL)
 
   // useEffect (2): Memanggil window.print() hanya jika SEMUA data selesai dimuat
   useEffect(() => {
     // Cek: Apakah data invoice sudah dimuat?
     // Cek: Apakah data produk sudah dimuat? (Cek minimal produk.length > 0 jika array)
-    if (invoiceData && produk.length > 0) {
+    if (
+      data.length > 0 &&
+      tanggal &&
+      kodePembelian &&
+      totalHarga &&
+      totalBayar
+    ) {
       // Setelah SEMUA data ada, set flag menjadi true.
       // NOTE: Anda bisa menggunakan setIsReadyToPrint(true) di sini
       // Tapi jika Anda menggunakan ini sebagai flag print, kita bisa panggil langsung.
@@ -75,18 +95,23 @@ const CetakInvoicePage = () => {
 
       return () => clearTimeout(timer);
     }
-  }, [invoiceData, produk]); // Dependensi: invoiceData dan produk
+  }, [data, tanggal, kodePembelian, totalHarga, totalBayar]); // Dependensi: invoiceData dan produk
 
   // Tampilkan loading saat belum siap
-  if (!invoiceData || produk.length === 0) {
+  if (
+    data.length === 0 ||
+    !tanggal ||
+    !kodePembelian ||
+    !totalHarga ||
+    !totalBayar
+  ) {
     return <div>Memuat data atau data tidak valid...</div>;
   }
 
-  //   tangka jam sekarang
-  const now = new Date();
-  const hours = now.getHours().toString().padStart(2, "0");
-  const minutes = now.getMinutes().toString().padStart(2, "0");
-  const seconds = now.getSeconds().toString().padStart(2, "0");
+  // function createdAtToJam(value: string) {
+  //   const jam = value.substring(11, 13);
+  //   return jam;
+  // }
 
   //   format rupiah
   function formatRupiah(value: string | number) {
@@ -102,7 +127,13 @@ const CetakInvoicePage = () => {
           @media print {
             @page {
               /* Mengatur ukuran kertas kustom. Lebar 75mm, Tinggi auto (kertas gulungan)*/
-              size: 75mm auto;
+              size: auto;
+
+              /* Mengatur orientasi kertas menjadi potrait */
+              orientation: portrait;
+
+              // Mengatur tinggi agar sesuai dengan konten
+              height: auto;
 
               /* Mengatur margin cetak menjadi sangat kecil atau nol */
               margin: 0;
@@ -118,135 +149,78 @@ const CetakInvoicePage = () => {
             /* Pastikan elemen cetak tidak meluber */
             .invoice-container {
               width: 75mm;
+              height: auto;
               max-width: 75mm;
             }
           }
         `}
       </style>
-      <section className="invoice-container m-auto">
-        <div className="border-b-2 border-dashed border-black py-5 text-center">
-          <h1 className="mb-3 text-4xl">ANEKA JAYA SPORT</h1>
-          <p className="text-sm">
-            Jl. Petratean, no2, Kec. Pekalipan, Kota Cirebon, Jawa Barat 45117
+      <section className="invoice-container">
+        <div className="border-b border-dashed border-black pt-5 pb-1 text-center">
+          <h1 className="mb-1 text-center text-xl">
+            ANEKA JAYA <br /> SPORT
+          </h1>
+          <p className="text-[10px]">
+            Jl. Petratean, No.02, Kec. Pekalipan, <br /> Kota Cirebon, Jawa
+            Barat 45117
           </p>
-          <p className="text-sm">Telp: 0857-2304-1623</p>
+          <p className="text-[10px]">Telp: 0857-2304-1623</p>
+          <p className="text-[10px]">{kodePembelian}</p>
         </div>
-        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-sm">
+        <div className="flex flex-col gap-y-3 border-b border-dashed border-black py-1 text-[10px]">
           <div className="flex justify-between">
             <h1>Tanggal Pembayaran</h1>
-            <p>{invoiceData.tanggal}</p>
+            <p>{tanggal}</p>
           </div>
           <div className="flex justify-between">
             <h1>Waktu Pembayaran</h1>
-            <p>
-              {hours}:{minutes}:{seconds}
-            </p>
+            <p>{jamBayar}</p>
           </div>
         </div>
-        <div className="flex flex-col gap-y-5 border-b-2 border-dashed border-black py-5 text-sm">
-          {invoiceData.items.map((item, index) => (
+        <div className="flex flex-col gap-y-3 border-b border-dashed border-black py-1 text-[10px]">
+          {data.map((item, index) => (
             <div key={index} className="flex justify-between">
               <div className="w-[40%]">
                 <h1>
-                  {index + 1}.{" "}
-                  {
-                    produk.find((p) => p.kode_produk === item.kode_produk)
-                      ?.nama_produk
-                  }
+                  {index + 1}. {item.nama_produk}
                 </h1>
                 <p className="uppercase">
-                  {item.qty}{" "}
-                  {
-                    produk.find((p) => p.kode_produk === item.kode_produk)
-                      ?.satuan
-                  }{" "}
-                  X{" "}
-                  {formatRupiah(
-                    String(
-                      produk.find((p) => p.kode_produk === item.kode_produk)
-                        ?.harga_customer,
-                    ),
-                  )}
+                  {item.qty} {item.satuan} X {formatRupiah(item.harga)}
                 </p>
               </div>
-              <div className="flex flex-col gap-y-3">
+              <div className="flex flex-col gap-y-2">
                 <div className="flex flex-col items-end gap-x-5">
                   <h1>Diskon</h1>
-                  <p>{item.diskon}%</p>
+                  <p>{formatRupiah(item.diskon)}</p>
                 </div>
                 <div className="flex flex-col items-end gap-x-5">
                   <h1>Total Harga</h1>
-                  <p>
-                    Rp.{" "}
-                    {formatRupiah(
-                      String(
-                        //   disini jumlahkan total harga dari seluruh data
-                        item.qty *
-                          ((produk.find(
-                            (items) => items.kode_produk === item.kode_produk,
-                          )?.harga_customer as number) -
-                            (produk.find(
-                              (items) => items.kode_produk === item.kode_produk,
-                            )?.harga_customer as number) *
-                              (item.diskon / 100)),
-                      ),
-                    )}
-                  </p>
+                  <p>Rp. {formatRupiah(item.subtotal)}</p>
                 </div>
               </div>
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-y-2 border-b-2 border-dashed border-black py-5 text-sm">
+        <div className="flex flex-col gap-y-2 border-b border-dashed border-black py-1 text-[10px]">
           <div className="flex justify-between">
             <h1>Total</h1>
-            <h1>
-              Rp.{" "}
-              {formatRupiah(
-                String(
-                  invoiceData.items.reduce((total, item) => {
-                    const harga = produk.find(
-                      (items) => items.kode_produk === item.kode_produk,
-                    )?.harga_customer;
-                    return (
-                      total +
-                      (harga as number) * item.qty -
-                      (harga as number) * item.qty * (item.diskon / 100)
-                    );
-                  }, 0),
-                ),
-              )}
-            </h1>
+            <h1>Rp. {formatRupiah(totalHarga)}</h1>
           </div>
           <div className="flex justify-between">
             <p>Bayar</p>
-            <p>Rp. {formatRupiah(invoiceData.total_bayar)}</p>
+            <p>Rp. {formatRupiah(totalBayar)}</p>
           </div>
           <div className="flex justify-between">
             <p>Kembali</p>
             <p>
               Rp. {""}
-              {formatRupiah(
-                String(
-                  Number(invoiceData.total_bayar) -
-                    invoiceData.items.reduce((total, item) => {
-                      const harga = produk.find(
-                        (items) => items.kode_produk === item.kode_produk,
-                      )?.harga_customer;
-                      return (
-                        total +
-                        (harga as number) * item.qty -
-                        (harga as number) * item.qty * (item.diskon / 100)
-                      );
-                    }, 0),
-                ),
-              )}
+              {formatRupiah(String(Number(totalBayar) - Number(totalHarga)))}
             </p>
           </div>
         </div>
-        <div className="pt-6 text-center text-xl">
+        <div className="text-md pt-3 text-center">
           <h1>
-            Terimakasih <hr /> Telah Berbelanja
+            Terimakasih <br /> Telah Berbelanja
           </h1>
         </div>
       </section>

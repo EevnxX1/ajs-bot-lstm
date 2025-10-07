@@ -17,7 +17,7 @@ import clsx from "clsx";
 import Button from "../ui/button/Button";
 import Link from "next/link";
 import { PencilIcon } from "@/icons";
-import { CloseLineIcon } from "@/icons";
+import { CloseLineIcon, FileIcon } from "@/icons";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import * as XLSX from "xlsx";
@@ -626,6 +626,103 @@ const handleEdit = async (order: Order) => {
 };
 // handleEdit
 
+// handleHistoryPengeluaranPemasukanStok
+const handleHistory = (kd_produk: string) => {
+  function History() {
+    const [data, setData] = useState<
+      {
+        id: number;
+        kode_kartu: string;
+        qty: number;
+        keterangan: string;
+        refrensi: string;
+      }[]
+    >([]);
+    const [note, setNote] = useState("Loading...");
+    useEffect(() => {
+      fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/produk/${kd_produk}/mutasi-stok`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        },
+      )
+        .then((res) => res.json())
+        .then((data) => setData(data));
+    });
+    // tunggu 10 detik jika tidak ada respon maka data tidak ditemukan
+    useEffect(() => {
+      setTimeout(() => {
+        if (data.length === 0) {
+          setNote("Data tidak ditemukan");
+        }
+      }, 5000);
+    });
+    return data.length > 0 ? (
+      <div className="flex w-full flex-col">
+        <div className="mb-5 flex flex-col items-start gap-y-1">
+          <h1 className="text-3xl">Detail History Stok</h1>
+          <p>Informasi detail pemasukkan dan pengeluaran stok</p>
+        </div>
+        {data.map((item) => (
+          <section
+            key={item.id}
+            className="mb-5 flex w-full flex-col gap-y-1 rounded-2xl bg-black/50 p-5"
+          >
+            <div className="mb-5 flex border-b border-b-gray-600 py-4">
+              <h1 className="text-2xl">{item.kode_kartu}</h1>
+            </div>
+            <div className="mb-3 flex w-full items-center justify-between">
+              <h2>Jumlah</h2>
+              <div className="w-[40%]">
+                <p className="text-end">{item.qty} Barang</p>
+              </div>
+            </div>
+            <div className="mb-3 flex w-full items-center justify-between">
+              <h2>Keterangan</h2>
+              <div className="w-[40%]">
+                <p className="text-end">{item.keterangan}</p>
+              </div>
+            </div>
+            <div className="mb-3 flex w-full items-center justify-between">
+              <h2>Refrensi</h2>
+              <div className="w-[40%]">
+                <p className="text-end">{item.refrensi}</p>
+              </div>
+            </div>
+          </section>
+        ))}
+      </div>
+    ) : (
+      <div className="flex w-full flex-col">
+        <div className="mb-5 flex flex-col items-start gap-y-1">
+          <h1 className="text-3xl">Detail History Stok</h1>
+          <p>Informasi detail pemasukkan dan pengeluaran stok</p>
+        </div>
+        <section className="mb-5 flex w-full flex-col gap-y-1 rounded-2xl bg-black/50 p-5">
+          <div className="flex justify-center py-2">
+            <h1 className="text-center text-2xl">{note}</h1>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // Tampilkan modal SweetAlert2 dengan form create di dalamnya
+  MySwal.fire({
+    html: <History />,
+    background: "#23272a",
+    color: "#fff",
+    backdrop: "rgba(0, 0, 0, 0.5)",
+    theme: "dark",
+    showCloseButton: true,
+  });
+};
+// handleHistoryPengeluaranPemasukanStok
+
 export default function DataStok() {
   const [data, setData] = useState<Order[]>([]);
   const [fullData, setFullData] = useState<Order[]>([]); // state ini untuk menyimpan data full untuk patokan search data
@@ -760,6 +857,7 @@ export default function DataStok() {
     { label: "Nama Barang", key: "nama_barang" },
     { label: "Jenis", key: "kategori" },
     { label: "Satuan", key: "satuan" },
+    { label: "Stok", key: "stok" },
     { label: "Harga Supplier", key: "harga_supplier" },
     { label: "Harga Customer", key: "harga_customer" },
   ];
@@ -773,6 +871,7 @@ export default function DataStok() {
       nama_barang: order.nama_produk,
       kategori: getNamaKategori(order.kode_kategori),
       satuan: order.satuan,
+      stok: order.stok,
       harga_supplier: order.harga_suplier,
       harga_customer: order.harga_customer,
     };
@@ -793,15 +892,16 @@ export default function DataStok() {
     // Atur lebar kolom untuk memberikan "padding"
     const wscols = [
       // Kolom A: Nomer
-      { wch: 4 }, // Lebar 4 karakter
+      { wch: 6 }, // Lebar 4 karakter
       // Kolom B : Kode Barang
       { wch: 20 }, // Lebar 20 karakter
       // Kolom C: Nama Barang
-      { wch: 20 }, // Lebar 20 karakter
+      { wch: 35 }, // Lebar 20 karakter
       // Kolom D: Jenis
       { wch: 20 }, // Lebar 20 karakter
       // Kolom E: Satuan
       { wch: 20 }, // Lebar 20 karakter
+      { wch: 10 }, // Lebar 10 karakter
       // Kolom F: Harga Supplier
       { wch: 20 }, // Lebar 20 karakter
       // Kolom G: Harga Customer
@@ -935,10 +1035,7 @@ export default function DataStok() {
                     </TableCell>
                     <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       <div className="ml-3 flex">
-                        <button
-                          onClick={() => handleEdit(order)}
-                          className="mt-1"
-                        >
+                        <button onClick={() => handleEdit(order)} className="">
                           <PencilIcon />
                         </button>
                         <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
@@ -1006,6 +1103,13 @@ export default function DataStok() {
                           }}
                         >
                           <CloseLineIcon />
+                        </button>
+                        <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
+                        <button
+                          onClick={() => handleHistory(order.kode_produk)}
+                          className=""
+                        >
+                          <FileIcon />
                         </button>
                       </div>
                     </TableCell>
