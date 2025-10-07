@@ -15,6 +15,35 @@ class PembelianTunaiController extends Controller
         return response()->json(PembelianTunai::with('items.produk')->orderByDesc('tanggal')->get());
     }
 
+    public function last()
+    {
+        // ambil data terakhir pada tabel database
+        $data = PembelianTunai::with('items.produk')->orderByDesc('tanggal')->latest()->first();
+
+        $items = $data->items->map(function ($item) {
+            $harga = $item->produk->harga_customer ?? 0;
+            $diskon = $item->diskon ?? 0;
+            $subtotal = ($harga - $diskon) * $item->qty;
+
+            return [
+                'nama_produk' => $item->produk->nama_produk,
+                'satuan' => $item->produk->satuan,
+                'qty' => $item->qty,
+                'harga' => $harga,
+                'diskon' => $diskon,
+                'subtotal' => $subtotal,
+            ];
+        });
+
+        return response()->json([
+            'kode_pembelian' => $data->kode_pembelian,
+            'tanggal' => $data->tanggal,
+            'total_harga' => $data->total_harga,
+            'total_bayar' => $data->total_bayar,
+            'jam_bayar' => $data->created_at->format('H:i:s'),
+            'items' => $items,
+        ]);
+    }
     public function show($kode)
     {
         $data = PembelianTunai::with('items.produk')->where('kode_pembelian', $kode)->first();
@@ -58,8 +87,8 @@ class PembelianTunaiController extends Controller
 
             $harga = $produk->harga_customer ?? 0;
             $diskon = $item['diskon'] ?? 0;
-            $persentaseDiskon = $diskon / 100;
-            $withDiskon = $harga - ($harga * $persentaseDiskon);
+            // $persentaseDiskon = $diskon / 100;
+            $withDiskon = $harga - $diskon;
             $subtotal = $withDiskon * $item['qty'];
             $total += $subtotal ;
 
@@ -139,6 +168,7 @@ class PembelianTunaiController extends Controller
 
             return [
                 'nama_produk' => $item->produk->nama_produk,
+                'satuan' => $item->produk->satuan,
                 'qty' => $item->qty,
                 'harga' => $harga,
                 'diskon' => $diskon,
@@ -150,6 +180,8 @@ class PembelianTunaiController extends Controller
             'kode_pembelian' => $data->kode_pembelian,
             'tanggal' => $data->tanggal,
             'total_harga' => $data->total_harga,
+            'total_bayar' => $data->total_bayar,
+            'jam_bayar' => $data->created_at->format('H:i:s'),
             'items' => $items,
         ]);
     }

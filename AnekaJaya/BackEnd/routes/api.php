@@ -107,6 +107,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/invoice-tunai/{kode}', [PembelianTunaiController::class, 'invoice']);
     Route::get('/invoice-kredit/{kode}', [PembelianKreditController::class, 'invoice']);
     Route::get('/invoice-supplier/{kode}', [PembelianSupplierController::class, 'invoice']);
+    Route::get('/invoice-tunai', [PembelianTunaiController::class, 'last']);
 
     // kartu stok
     Route::post('/produk/koreksi-stok', [ProdukController::class, 'koreksiStok']);
