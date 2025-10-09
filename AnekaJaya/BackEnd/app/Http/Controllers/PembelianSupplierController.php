@@ -131,6 +131,7 @@ class PembelianSupplierController extends Controller
             ],
             'total_harga' => $data->total_harga,
             'items' => $items,
+            'jam_bayar' => $data->created_at->format('H:i:s'),
         ]);
     }
 }
