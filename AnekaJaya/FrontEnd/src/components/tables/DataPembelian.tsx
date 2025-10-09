@@ -201,7 +201,7 @@ export default function DataPembelian({
           </div>
           <div className="mb-5 text-left">
             <label>Stok Barang Saat Ini</label>
-            <Input value={stok} className="mt-1" disabled />
+            <Input value={stok} className="mt-1 text-white" disabled />
           </div>
           <div className="mb-5 text-left">
             <label>Harga Barang Satuan</label>
@@ -210,7 +210,7 @@ export default function DataPembelian({
               onChange={(e) =>
                 setHargaSupplier(e.target.value.replace(/\D/g, ""))
               }
-              className="mt-1"
+              className="mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
@@ -220,7 +220,7 @@ export default function DataPembelian({
               onChange={(e) =>
                 setHargaCustomer(e.target.value.replace(/\D/g, ""))
               }
-              className="mt-1"
+              className="mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
@@ -228,12 +228,16 @@ export default function DataPembelian({
             <Input
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
-              className="mt-1"
+              className="mt-1 text-white"
             />
           </div>
           <div className="mb-5 text-left">
             <label>Total Harga</label>
-            <Input value={formatRupiah(tot_hrg)} disabled className="mt-1" />
+            <Input
+              value={formatRupiah(tot_hrg)}
+              disabled
+              className="mt-1 text-white"
+            />
           </div>
 
           {/* ... tambahkan field lainnya */}
@@ -373,7 +377,7 @@ export default function DataPembelian({
   return (
     <div className="flex flex-col">
       <div
-        className={clsx("mb-5 w-full text-white", {
+        className={clsx("mb-5 w-full text-black dark:text-white", {
           flex: tanggal && namaSupplier && ket,
           hidden: !tanggal || !namaSupplier || !ket,
         })}
@@ -435,49 +439,49 @@ export default function DataPembelian({
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     No
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Brg
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Nama Barang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Jumlah
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga Supplier
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Harga Customer
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Total
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -488,13 +492,13 @@ export default function DataPembelian({
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {pembelianItems.items.map((order, index) => (
                   <TableRow key={index}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {index + 1}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kode_produk}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {
                         // menampilkan nama produk dari kode produk
                         produk.find(
@@ -502,16 +506,16 @@ export default function DataPembelian({
                         )?.nama_produk
                       }
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.qty}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.harga_supplier)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.harga_customer)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp.{" "}
                       {
                         // menghitung total harga
@@ -559,10 +563,10 @@ export default function DataPembelian({
             Simpan Data
           </Button>
         </div>
-        <div className="flex gap-x-10 text-gray-400">
+        <div className="flex gap-x-10 text-black dark:text-gray-400">
           <div className="flex gap-x-3">
             <p>Jumlah Item</p>
-            <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
+            <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {
                 // menampilkan total jumlah barang
                 pembelianItems.items.reduce(
@@ -574,7 +578,7 @@ export default function DataPembelian({
           </div>
           <div className="flex gap-x-3">
             <p>Total</p>
-            <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
+            <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}
               Rp.{" "}
               {formatRupiah(

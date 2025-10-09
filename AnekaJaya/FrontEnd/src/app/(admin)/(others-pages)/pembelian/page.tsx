@@ -186,7 +186,7 @@ export default function Pembelian() {
                 onChange={(e) => {
                   setkodeSupplier(e);
                 }}
-                classSpan="text-white"
+                classSpan="dark:text-white text-black"
                 classDropdown="bg-white dark:bg-gray-900 bg-white"
               />
             </div>

@@ -18,6 +18,7 @@ import Button from "../ui/button/Button";
 import Select from "../form/Select";
 import DatePicker from "../form/date-picker";
 import * as XLSX from "xlsx";
+import Link from "next/link";
 
 const MySwal = withReactContent(Swal);
 
@@ -45,55 +46,6 @@ interface Order {
     };
   }[];
 }
-
-// modal detail barang yang di beli ke supplier
-const handleProduk = (order: Order) => {
-  console.log("data = ", order);
-
-  MySwal.fire({
-    background: "#23272a",
-    color: "#fff",
-    backdrop: "rgba(0, 0, 0, 0.5)",
-    theme: "dark",
-    html: (
-      <div className="flex w-full flex-col">
-        <div className="mb-5 flex flex-col items-start gap-y-1">
-          <h1 className="text-3xl">Detail Penjualan Kredit</h1>
-          <p>Informasi detail produk dibeli Customer</p>
-        </div>
-        {order.items.map((item) => (
-          <section
-            key={item.id}
-            className="mb-5 flex w-full flex-col gap-y-1 rounded-2xl bg-black/50 p-5"
-          >
-            <div className="mb-5 flex border-b border-b-gray-600 py-4">
-              <h1 className="text-2xl">{item.produk.nama_produk}</h1>
-            </div>
-            <div className="mb-3 flex w-full items-center justify-between">
-              <h2>Kode Produk</h2>
-              <p>{item.produk.kode_produk}</p>
-            </div>
-            <div className="mb-3 flex w-full items-center justify-between">
-              <h2>Nama Produk</h2>
-              <p>{item.produk.nama_produk}</p>
-            </div>
-            <div className="mb-3 flex w-full items-center justify-between">
-              <h2>Satuan</h2>
-              <p>{item.produk.satuan}</p>
-            </div>
-            <div className="mb-3 flex w-full items-center justify-between">
-              <h2>Qty</h2>
-              <p>{item.qty}</p>
-            </div>
-          </section>
-        ))}
-      </div>
-    ),
-    showCloseButton: true,
-  });
-};
-
-// modal detail barang yang di beli ke supplier
 
 // modal detail hutang yang sudah dibayar
 const handleDetail = (order: Order) => {
@@ -734,49 +686,49 @@ export default function DataKreditCustomer() {
                 <TableRow>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Kode Pembelian
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Customer
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Tanggal
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Tempo
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Total Hutang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Sisa Hutang
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Status
                   </TableCell>
                   <TableCell
                     isHeader
-                    className="text-theme-xs px-5 py-3 text-start font-medium text-gray-500 dark:text-gray-400"
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
                   </TableCell>
@@ -787,24 +739,24 @@ export default function DataKreditCustomer() {
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
                 {currentItems.map((order) => (
                   <TableRow key={order.id}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.kode_pembelian}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.customer == null
                         ? "Customer Tidak Ditemukan"
                         : order.customer.nama_customer}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.tanggal}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {order.tempo === null ? "-" : order.tempo}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp. {formatRupiah(order.total_harga)}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       Rp.{" "}
                       {formatRupiah(
                         Number(order.total_harga) -
@@ -830,7 +782,7 @@ export default function DataKreditCustomer() {
                           : 0,
                       )}
                     </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-gray-500 dark:text-gray-400">
+                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                       {Number(order.total_harga) -
                         (dataPembayaran.reduce((total, pembayaran) => {
                           if (
@@ -862,24 +814,29 @@ export default function DataKreditCustomer() {
                     0 ? (
                       <div className="mt-2 flex">
                         <button
-                          title="Detail Produk"
-                          className={
-                            "text-brand-500 scale-[85%] cursor-pointer"
-                          }
-                          onClick={() => handleProduk(order)}
-                        >
-                          <InfoIcon />
-                        </button>
-                        <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
-                        <button
-                          title="Detail Pembayaran"
+                          title="Detail Pembayaran Hutang"
                           className={
                             "text-brand-500 scale-[85%] cursor-pointer"
                           }
                           onClick={() => handleDetail(order)}
                         >
-                          <FileIcon />
+                          <InfoIcon />
                         </button>
+                        <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
+                        <Link
+                          href={`../invoice_customer?kode_invoice=${order.kode_pembelian}`}
+                          target="_blank"
+                          className="mt-1"
+                        >
+                          <button
+                            title="Invoice Penjualan"
+                            className={
+                              "text-brand-500 scale-[85%] cursor-pointer"
+                            }
+                          >
+                            <FileIcon />
+                          </button>
+                        </Link>
                         <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
                         <button
                           className="text-brand-500 cursor-pointer"
@@ -892,24 +849,29 @@ export default function DataKreditCustomer() {
                     ) : (
                       <div className="mt-2 flex">
                         <button
-                          title="Detail Produk"
-                          className={
-                            "text-brand-500 scale-[85%] cursor-pointer"
-                          }
-                          onClick={() => handleProduk(order)}
-                        >
-                          <InfoIcon />
-                        </button>
-                        <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
-                        <button
-                          title="Detail Pembayaran"
+                          title="Detail Pembayaran Hutang"
                           className={
                             "text-brand-500 scale-[85%] cursor-pointer"
                           }
                           onClick={() => handleDetail(order)}
                         >
-                          <FileIcon />
+                          <InfoIcon />
                         </button>
+                        <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
+                        <Link
+                          href={`../invoice_customer?kode_invoice=${order.kode_pembelian}`}
+                          target="_blank"
+                          className="mt-1"
+                        >
+                          <button
+                            title="Invoice Penjualan"
+                            className={
+                              "text-brand-500 scale-[85%] cursor-pointer"
+                            }
+                          >
+                            <FileIcon />
+                          </button>
+                        </Link>
                       </div>
                     )}
                   </TableRow>
