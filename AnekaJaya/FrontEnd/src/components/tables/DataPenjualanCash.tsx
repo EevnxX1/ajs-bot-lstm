@@ -419,16 +419,18 @@ export default function DataPenjualanCash() {
   }, [totalHarga, totalBayar]);
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between gap-x-5">
-        <Button onClick={handleCreate}>Tambah Barang +</Button>
-        <div className="flex items-center gap-x-2 text-black dark:text-gray-400">
-          <label className="text-lg">Tanggal</label>
-          <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3 text-lg">
+      <div className="mb-5 flex justify-between gap-x-5 max-[504px]:mt-[-15px] max-[504px]:flex-col max-[504px]:gap-y-2">
+        <Button onClick={handleCreate} className="max-[504px]:order-2">
+          Tambah Barang +
+        </Button>
+        <div className="flex items-center gap-x-2 text-black max-[504px]:order-1 max-[504px]:justify-between max-[504px]:gap-x-0 dark:text-gray-400">
+          <label className="text-lg">Tanggal:</label>
+          <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3 text-lg max-[504px]:px-0">
             {dataPembelian.tanggal}
           </div>
         </div>
       </div>
-      <div className="mb-5 flex justify-between gap-x-10 rounded-sm border border-black/20 bg-gray-100 px-5 py-5 text-5xl text-gray-400 dark:border-white/[0.03] dark:bg-white/[0.03]">
+      <div className="mb-5 flex justify-between gap-x-10 rounded-sm border border-black/20 bg-gray-100 px-5 py-5 text-5xl text-gray-400 max-[504px]:text-3xl dark:border-white/[0.03] dark:bg-white/[0.03]">
         <span className="text-black dark:text-gray-400">Total :</span>
         <div className="text-green-500 dark:text-gray-400">
           Rp. {formatRupiah(String(totalHarga))}
@@ -585,19 +587,19 @@ export default function DataPenjualanCash() {
         </div>
       </div>
       <div className="mt-5 flex items-center justify-end">
-        <div className="flex w-[550px] flex-col gap-y-5 dark:text-gray-400">
-          <div className="flex w-full items-center justify-between gap-x-3 text-xl">
-            <p>Total Belanja</p>
+        <div className="flex w-[550px] flex-col gap-y-5 max-[504px]:w-full dark:text-gray-400">
+          <div className="flex w-full items-center justify-between gap-x-3 text-xl max-[504px]:flex-col max-[504px]:items-start max-[504px]:gap-y-2 max-[504px]:text-2xl">
+            <p className="">Total Belanja</p>
             <div className="flex items-center gap-x-2">
               <span className="text-blue-600 dark:text-gray-400">Rp.</span>
               <input
                 value={formatRupiah(totalHarga)}
                 disabled
-                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
+                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 max-[504px]:w-full dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>
-          <div className="flex w-full items-center justify-between gap-x-3 text-xl">
+          <div className="flex w-full items-center justify-between gap-x-3 text-xl max-[504px]:flex-col max-[504px]:items-start max-[504px]:gap-y-2 max-[504px]:text-2xl">
             <p>Total Bayar</p>
             <div className="flex items-center gap-x-2">
               <span className="text-blue-600 dark:text-gray-400">Rp.</span>
@@ -606,23 +608,23 @@ export default function DataPenjualanCash() {
                 onChange={(e) =>
                   setTotalBayar(e.target.value.replace(/\D/g, ""))
                 }
-                className="active:border-brand-500 focus:border-brand-500 dark:focus:border-brand-500 rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 focus:outline-none dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
+                className="active:border-brand-500 focus:border-brand-500 dark:focus:border-brand-500 rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 focus:outline-none max-[504px]:w-full dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>
-          <div className="flex w-full items-center justify-between gap-x-3 text-xl">
+          <div className="flex w-full items-center justify-between gap-x-3 text-xl max-[504px]:flex-col max-[504px]:items-start max-[504px]:gap-y-2 max-[504px]:text-2xl">
             <p>Total Pengembalian</p>
             <div className="flex items-center gap-x-2">
               <span className="text-blue-600 dark:text-gray-400">Rp.</span>
               <input
                 value={formatRupiah(totalKembalian)}
                 disabled
-                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
+                className="rounded-sm border border-black/25 bg-gray-50 px-3 py-2 text-blue-600 max-[504px]:w-full dark:border-white/[0.10] dark:bg-white/[0.03] dark:text-gray-400"
               />
             </div>
           </div>
           <Button
-            className="w-[53%] self-end hover:bg-green-500"
+            className="w-[53%] self-end hover:bg-green-500 max-[504px]:w-full max-[504px]:self-start"
             onClick={() => {
               // apakah user yakin ingin menyimpan data
               Swal.fire({

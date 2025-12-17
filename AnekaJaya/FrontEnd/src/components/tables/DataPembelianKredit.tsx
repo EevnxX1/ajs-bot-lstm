@@ -385,7 +385,7 @@ export default function DataPembelianKredit({
     return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col max-[504px]:relative">
       <div
         className={clsx("mb-5 w-full text-black dark:text-white", {
           flex: tanggal && namaCustomer,
@@ -395,19 +395,19 @@ export default function DataPembelianKredit({
         <div className="flex w-full flex-col gap-y-5">
           <div className="flex w-full justify-between">
             <h3>Tanggal</h3>
-            <div className="w-[70%]">
+            <div className="w-[70%] max-[504px]:w-[40%]">
               <p className="text-start">: {tanggal}</p>
             </div>
           </div>
           <div className="flex w-full justify-between">
             <h3>Nama Customer</h3>
-            <div className="w-[70%]">
+            <div className="w-[70%] max-[504px]:w-[40%]">
               <p className="text-start">: {namaCustomer}</p>
             </div>
           </div>
           <div className="flex w-full justify-between">
             <h3>Termin</h3>
-            <div className="w-[70%]">
+            <div className="w-[70%] max-[504px]:w-[40%]">
               <p className="text-start">
                 : {termin ? `${termin} Hari` : "Tidak Ada Termin"}
               </p>
@@ -415,7 +415,7 @@ export default function DataPembelianKredit({
           </div>
           <div className="flex w-full justify-between">
             <h3>Tanggal Jatuh Tempo</h3>
-            <div className="w-[70%]">
+            <div className="w-[70%] max-[504px]:w-[40%]">
               <p className="text-start">
                 :{" "}
                 {tgl_jth_tempo
@@ -426,7 +426,7 @@ export default function DataPembelianKredit({
           </div>
         </div>
         <Button
-          className="h-10 bg-red-600 hover:bg-red-800"
+          className="h-10 bg-red-600 hover:bg-red-800 max-[504px]:absolute max-[504px]:top-[-67px] max-[504px]:right-0 max-[504px]:h-8 max-[504px]:px-4"
           onClick={() => {
             window.location.reload();
           }}
@@ -550,11 +550,13 @@ export default function DataPembelianKredit({
           </div>
         </div>
       </div>
-      <div className="mt-5 flex items-center justify-between">
-        <div className="flex gap-x-5">
-          <Button onClick={handleCreate}>Tambah Barang +</Button>
+      <div className="mt-5 flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+        <div className="flex gap-x-5 max-[504px]:order-2 max-[504px]:w-full max-[504px]:flex-col max-[504px]:gap-y-3">
+          <Button className="max-[504px]:w-full" onClick={handleCreate}>
+            Tambah Barang +
+          </Button>
           <Button
-            className="hover:bg-green-500"
+            className="hover:bg-green-500 max-[504px]:w-full"
             onClick={() => {
               // apakah user yakin ingin menyimpan data
               Swal.fire({
@@ -576,8 +578,8 @@ export default function DataPembelianKredit({
             Simpan Data
           </Button>
         </div>
-        <div className="flex gap-x-10 text-black dark:text-gray-400">
-          <div className="flex gap-x-3">
+        <div className="flex gap-x-10 text-black max-[504px]:order-1 max-[504px]:w-full max-[504px]:flex-col max-[504px]:gap-y-3 dark:text-gray-400">
+          <div className="flex gap-x-3 max-[504px]:justify-between">
             <p>Jumlah Item</p>
             <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {
@@ -589,7 +591,7 @@ export default function DataPembelianKredit({
               }
             </div>
           </div>
-          <div className="flex gap-x-3">
+          <div className="flex gap-x-3 max-[504px]:justify-between">
             <p>Total</p>
             <div className="bg-gray-25 rounded-sm border border-black/20 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}

@@ -387,33 +387,45 @@ export default function DataReturPembelian({
   return (
     <div className="flex flex-col">
       <div
-        className={clsx("mb-5 w-full text-white", {
+        className={clsx("mb-5 w-full max-[504px]:relative dark:text-white", {
           flex: tanggal && namaSupplier && catatan,
           hidden: !tanggal || !namaSupplier || !catatan,
         })}
       >
         <div className="flex w-full flex-col gap-y-5">
-          <div className="flex w-full justify-between">
-            <h3>Tanggal</h3>
-            <div className="w-[70%]">
-              <p className="text-start">: {tanggal}</p>
+          <div className="flex w-full justify-between max-[504px]:flex-col">
+            <h3>
+              Tanggal<span className="min-[504px]:hidden">:</span>
+            </h3>
+            <div className="w-[70%] max-[504px]:w-full">
+              <p className="text-start">
+                <span className="max-[504px]:hidden">:</span> {tanggal}
+              </p>
             </div>
           </div>
-          <div className="flex w-full justify-between">
-            <h3>Nama Supplier</h3>
-            <div className="w-[70%]">
-              <p className="text-start">: {namaSupplier}</p>
+          <div className="flex w-full justify-between max-[504px]:flex-col">
+            <h3>
+              Nama Supplier<span className="min-[504px]:hidden">:</span>
+            </h3>
+            <div className="w-[70%] max-[504px]:w-full">
+              <p className="text-start">
+                <span className="max-[504px]:hidden">:</span> {namaSupplier}
+              </p>
             </div>
           </div>
-          <div className="flex w-full justify-between">
-            <h3>Catatan</h3>
-            <div className="w-[70%]">
-              <p className="text-start">: {catatan}</p>
+          <div className="flex w-full justify-between max-[504px]:flex-col">
+            <h3>
+              Catatan<span className="min-[504px]:hidden">:</span>
+            </h3>
+            <div className="w-[70%] max-[504px]:w-full">
+              <p className="text-start">
+                <span className="max-[504px]:hidden">:</span> {catatan}
+              </p>
             </div>
           </div>
         </div>
         <Button
-          className="h-10 bg-red-600 hover:bg-red-800"
+          className="h-10 bg-red-600 hover:bg-red-800 max-[504px]:absolute max-[504px]:top-[-67px] max-[504px]:right-0 max-[504px]:h-8 max-[504px]:px-4"
           onClick={() => {
             window.location.reload();
           }}
@@ -524,11 +536,13 @@ export default function DataReturPembelian({
           </div>
         </div>
       </div>
-      <div className="mt-5 flex items-center justify-between">
-        <div className="flex gap-x-5">
-          <Button onClick={handleCreate}>Tambah Barang +</Button>
+      <div className="mt-5 flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+        <div className="flex gap-x-5 max-[504px]:order-2 max-[504px]:w-full max-[504px]:flex-col max-[504px]:gap-y-3">
+          <Button className="max-[504px]:w-full" onClick={handleCreate}>
+            Tambah Barang +
+          </Button>
           <Button
-            className="hover:bg-green-500"
+            className="hover:bg-green-500 max-[504px]:w-full"
             onClick={() => {
               // apakah user yakin ingin menyimpan data
               Swal.fire({
@@ -550,8 +564,8 @@ export default function DataReturPembelian({
             Simpan Data
           </Button>
         </div>
-        <div className="flex gap-x-10 text-gray-400">
-          <div className="flex gap-x-3">
+        <div className="flex gap-x-10 text-gray-400 max-[504px]:order-1 max-[504px]:w-full max-[504px]:flex-col max-[504px]:gap-y-3">
+          <div className="flex gap-x-3 max-[504px]:justify-between">
             <p>Jumlah Item</p>
             <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
               {
@@ -563,7 +577,7 @@ export default function DataReturPembelian({
               }
             </div>
           </div>
-          <div className="flex gap-x-3">
+          <div className="flex gap-x-3 max-[504px]:justify-between">
             <p>Total</p>
             <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}

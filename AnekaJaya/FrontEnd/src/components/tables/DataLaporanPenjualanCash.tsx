@@ -258,7 +258,7 @@ export default function DataLaporanPenjualanCash() {
 
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between">
+      <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
         <form onSubmit={handleSearch}>
           <div className="flex gap-x-2">
             <Input

@@ -177,8 +177,8 @@ export default function Pembelian() {
               }}
             />
           </div>
-          <div className="flex justify-between">
-            <div className="w-[70%]">
+          <div className="flex justify-between max-[504px]:flex-col max-[504px]:gap-y-6">
+            <div className="w-[70%] max-[504px]:w-full">
               <Label>Supplier</Label>
               <SearchableSelect
                 options={options}
@@ -190,13 +190,20 @@ export default function Pembelian() {
                 classDropdown="bg-white dark:bg-gray-900 bg-white"
               />
             </div>
-            <div className="w-[28%]">
+            <div className="w-[28%] max-[504px]:w-full">
               <Label>Saldo Hutang</Label>
               <Input defaultValue={formatRupiah(saldo_hutang)} disabled></Input>
             </div>
           </div>
-          <div className="flex justify-between">
-            <div className="w-[23%]">
+          <div
+            className={clsx(
+              "flex justify-between max-[504px]:h-[80px] max-[504px]:flex-col max-[504px]:gap-y-6",
+              {
+                "max-[504px]:h-auto": selectedKet === "Kredit",
+              },
+            )}
+          >
+            <div className="w-[23%] max-[504px]:w-full">
               <Label>Ket Pembelian</Label>
               <Select
                 options={options2}
@@ -208,7 +215,7 @@ export default function Pembelian() {
               />
             </div>
             <div
-              className={clsx("invisible w-[23%]", {
+              className={clsx("invisible w-[23%] max-[504px]:w-full", {
                 visible: selectedKet === "Kredit",
               })}
             >
@@ -222,9 +229,12 @@ export default function Pembelian() {
               ></Input>
             </div>
             <div
-              className={clsx("pointer-events-none invisible w-[50%]", {
-                visible: selectedKet === "Kredit",
-              })}
+              className={clsx(
+                "pointer-events-none invisible w-[50%] max-[504px]:w-full",
+                {
+                  visible: selectedKet === "Kredit",
+                },
+              )}
             >
               <DatePicker
                 id="jatuhTempo"

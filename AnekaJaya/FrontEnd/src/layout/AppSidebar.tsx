@@ -318,12 +318,19 @@ const AppSidebar: React.FC = () => {
         }`}
       >
         <Link href="/">
-          <h1 className="text-3xl font-bold text-black/80 dark:text-white">
+          <h1
+            className={`text-3xl font-bold text-black/80 min-[504px]:hidden dark:text-white ${isMobileOpen ? "block" : "hidden"}`}
+          >
+            ANEKA JAYA
+          </h1>
+          <h1
+            className={`text-3xl font-bold text-black/80 max-[504px]:hidden dark:text-white`}
+          >
             ANEKA JAYA
           </h1>
         </Link>
       </div>
-      <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear">
+      <div className="no-scrollbar flex flex-col overflow-y-auto duration-300 ease-linear max-[504px]:pb-20">
         <nav className="mb-6">
           <div className="flex flex-col gap-4">
             <div>

@@ -921,7 +921,7 @@ export default function DataStok() {
 
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between">
+      <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
         <form onSubmit={handleSearch}>
           <div className="flex gap-x-2">
             <Input
@@ -935,7 +935,7 @@ export default function DataStok() {
             </Button>
           </div>
         </form>
-        <div className="flex gap-x-3">
+        <div className="flex gap-x-3 max-[504px]:flex-col max-[504px]:gap-y-3">
           <Button size="sm" onClick={exportToExcel}>
             Export Excel
           </Button>
@@ -946,7 +946,9 @@ export default function DataStok() {
             Tambah Stok
           </Button>
           <Link href={"/stok/AddJenis"}>
-            <Button size="sm">Tambah Jenis Barang</Button>
+            <Button size="sm" className="max-[504px]:w-full">
+              Tambah Jenis Barang
+            </Button>
           </Link>
         </div>
       </div>

@@ -77,7 +77,7 @@ export default function Jenis() {
   return (
     <div>
       <div className="flex justify-between">
-        <h1 className="text-xl font-bold text-white">Jenis</h1>
+        <h1 className="text-xl font-bold dark:text-white">Jenis</h1>
         <div className="mb-5">
           <Link
             href="/stok"

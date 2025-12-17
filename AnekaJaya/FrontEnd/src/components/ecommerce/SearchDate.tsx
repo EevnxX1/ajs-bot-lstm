@@ -78,10 +78,10 @@ export const SearchDate = ({}) => {
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <form
           action=""
-          className="flex items-end justify-between"
+          className="flex items-end justify-between max-[504px]:flex-col max-[504px]:items-start max-[504px]:gap-y-3"
           onSubmit={handleSubmit}
         >
-          <div className="w-[44%]">
+          <div className="w-[44%] max-[504px]:w-full">
             <DatePicker
               id="tanggalAwal"
               label="Tanggal Awal"
@@ -93,7 +93,7 @@ export const SearchDate = ({}) => {
               }}
             />
           </div>
-          <div className="w-[44%]">
+          <div className="w-[44%] max-[504px]:w-full">
             <DatePicker
               id="tanggalAkhir"
               label="Tanggal Akhir"
@@ -105,7 +105,7 @@ export const SearchDate = ({}) => {
               }}
             />
           </div>
-          <Button size="sm" className="w-[10%]">
+          <Button size="sm" className="w-[10%] max-[504px]:w-[40%]">
             Cari
           </Button>
         </form>

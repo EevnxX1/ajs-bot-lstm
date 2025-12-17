@@ -371,9 +371,9 @@ export default function DataPengeluaran() {
           </div>
         </div>
       </div>
-      <div className="mt-5 flex items-center justify-between">
+      <div className="mt-5 flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start max-[504px]:gap-y-3">
         <Button
-          className="hover:bg-green-500"
+          className="hover:bg-green-500 max-[504px]:order-2 max-[504px]:w-full"
           onClick={() => {
             // apakah user yakin ingin menyimpan data
             Swal.fire({
@@ -394,8 +394,8 @@ export default function DataPengeluaran() {
         >
           Simpan Data
         </Button>
-        <div className="flex gap-x-10 text-black dark:text-gray-400">
-          <div className="flex gap-x-3">
+        <div className="flex gap-x-10 text-black max-[504px]:order-1 max-[504px]:w-full dark:text-gray-400">
+          <div className="flex gap-x-3 max-[504px]:w-full max-[504px]:justify-between">
             <p>Total</p>
             <div className="rounded-sm border border-black/25 bg-gray-50 px-3 dark:border-white/[0.03] dark:bg-white/[0.03]">
               {/* menampilkan total harga yang sudah di hitung qty * harga lalu hitung seluruh total harga barang */}

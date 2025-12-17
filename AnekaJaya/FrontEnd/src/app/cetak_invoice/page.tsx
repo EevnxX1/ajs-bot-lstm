@@ -185,13 +185,13 @@ const CetakInvoicePage = () => {
                   {index + 1}. {item.nama_produk}
                 </h1>
                 <p className="uppercase">
-                  {item.qty} {item.satuan} X {formatRupiah(item.harga)}
+                  {item.qty} {item.satuan} X Rp. {formatRupiah(item.harga)}
                 </p>
               </div>
               <div className="flex flex-col gap-y-2">
                 <div className="flex flex-col items-end gap-x-5">
                   <h1>Diskon</h1>
-                  <p>{formatRupiah(item.diskon)}</p>
+                  <p>Rp. {formatRupiah(item.diskon)}</p>
                 </div>
                 <div className="flex flex-col items-end gap-x-5">
                   <h1>Total Harga</h1>

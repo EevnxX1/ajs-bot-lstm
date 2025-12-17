@@ -651,7 +651,7 @@ export default function DataKreditSupplier() {
 
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between">
+      <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
         <form onSubmit={handleSearch}>
           <div className="flex gap-x-2">
             <Input
@@ -837,7 +837,7 @@ export default function DataKreditSupplier() {
                           <button
                             title="Invoice Pembelian"
                             className={
-                              "text-brand-500 scale-[85%] cursor-pointer"
+                              "text-brand-500 mt-[6px] scale-[85%] cursor-pointer"
                             }
                           >
                             <FileIcon />
@@ -845,7 +845,7 @@ export default function DataKreditSupplier() {
                         </Link>
                         <span className="mr-[4px] ml-[3px] border border-gray-500"></span>
                         <button
-                          className="text-brand-500 cursor-pointer"
+                          className="text-brand-500 mb-1 cursor-pointer"
                           title="Pembayaran Hutang Supplier"
                           onClick={() => handleBayar(order)}
                         >
@@ -871,7 +871,7 @@ export default function DataKreditSupplier() {
                           <button
                             title="Invoice Pembelian"
                             className={
-                              "text-brand-500 scale-[85%] cursor-pointer"
+                              "text-brand-500 mt-[6px] scale-[85%] cursor-pointer"
                             }
                           >
                             <FileIcon />

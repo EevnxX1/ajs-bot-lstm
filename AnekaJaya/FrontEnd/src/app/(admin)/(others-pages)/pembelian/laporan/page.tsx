@@ -9,13 +9,13 @@ export default function LaporanKredit() {
   return (
     <div>
       <div className="flex justify-between">
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-xl font-bold max-[504px]:text-xs dark:text-white">
           Data Pembelian Supplier
         </h1>
-        <div className="mb-5">
+        <div className="mb-5 max-[504px]:w-full">
           <Link
             href="/pembelian"
-            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 max-[504px]:text-xs dark:text-gray-400 dark:hover:text-gray-300"
           >
             <ChevronLeftIcon />
             Kembali Ke Halaman Pembelian

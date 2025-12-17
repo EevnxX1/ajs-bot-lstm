@@ -90,13 +90,13 @@ export default function DetailCustomer() {
   return (
     <div>
       <div className="flex justify-between">
-        <h1 className="text-xl font-bold text-black dark:text-white">
+        <h1 className="text-xl font-bold text-black max-[504px]:text-xs dark:text-white">
           Detail Customer
         </h1>
-        <div className="mb-5">
+        <div className="mb-5 max-[504px]:w-full">
           <Link
             href="/customer"
-            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 max-[504px]:text-xs dark:text-gray-400 dark:hover:text-gray-300"
           >
             <ChevronLeftIcon />
             Kembali Ke Halaman Data Customer
@@ -106,9 +106,11 @@ export default function DetailCustomer() {
       {/* upper case */}
       <ComponentCard title={`${namaCustomer.toUpperCase()}`} className="mb-5">
         <form className="space-y-6">
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Kode Customer</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Kode Customer
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input
                 defaultValue={kodeCustomer}
                 disabled
@@ -116,9 +118,11 @@ export default function DetailCustomer() {
               ></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Nama Customer</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Nama Customer
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input
                 value={namaCustomer}
                 disabled
@@ -126,21 +130,23 @@ export default function DetailCustomer() {
               ></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Alamat</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">Alamat</Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input value={alamat} disabled className="text-black"></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Kota</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">Kota</Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input value={kota} disabled className="text-black"></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Syarat Bayar</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Syarat Bayar
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input
                 value={`${syaratBayar} Hari`}
                 disabled
@@ -148,27 +154,33 @@ export default function DetailCustomer() {
               ></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Nomor Hp</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Nomor Hp
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input value={nomorHp} disabled className="text-black"></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Nama Kontak</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Nama Kontak
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input value={namaKontak} disabled className="text-black"></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Bank</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">Bank</Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input value={bank} disabled className="text-black"></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Nomor Rekening</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Nomor Rekening
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input
                 value={nomorRekening}
                 disabled
@@ -176,9 +188,11 @@ export default function DetailCustomer() {
               ></Input>
             </div>
           </div>
-          <div className="flex items-center justify-between">
-            <Label className="text-md w-[20%]">Saldo Hutang</Label>
-            <div className="w-[78%]">
+          <div className="flex items-center justify-between max-[504px]:flex-col max-[504px]:items-start">
+            <Label className="text-md w-[20%] max-[504px]:w-full">
+              Saldo Hutang
+            </Label>
+            <div className="w-[78%] max-[504px]:w-full">
               <Input
                 value={`Rp. ${formatRupiah(saldoHutang)}`}
                 disabled

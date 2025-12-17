@@ -9,13 +9,13 @@ export default function PengeluaranLain() {
   return (
     <div>
       <div className="flex justify-between">
-        <h1 className="text-xl font-bold text-black dark:text-white">
+        <h1 className="text-xl font-bold text-black max-[504px]:text-xs dark:text-white">
           Data Pengeluaran
         </h1>
-        <div className="mb-5">
+        <div className="mb-5 max-[504px]:w-full">
           <Link
             href="/pengeluaran"
-            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+            className="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 max-[504px]:text-xs dark:text-gray-400 dark:hover:text-gray-300"
           >
             <ChevronLeftIcon />
             Kembali Ke Halaman Input Pengeluaran

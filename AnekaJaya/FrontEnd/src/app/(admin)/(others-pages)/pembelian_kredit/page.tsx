@@ -163,8 +163,8 @@ export default function PembelianKredit() {
               }}
             />
           </div>
-          <div className="flex justify-between">
-            <div className="w-[70%]">
+          <div className="flex justify-between max-[504px]:flex-col max-[504px]:gap-y-6">
+            <div className="w-[70%] max-[504px]:w-full">
               <Label>Customer</Label>
               <SearchableSelect
                 options={options}
@@ -176,15 +176,15 @@ export default function PembelianKredit() {
                 classDropdown="dark:bg-gray-900 bg-white"
               />
             </div>
-            <div className="w-[28%]">
+            <div className="w-[28%] max-[504px]:w-full">
               <Label>Saldo Hutang</Label>
               <Input defaultValue={formatRupiah(saldo_hutang)} disabled></Input>
             </div>
           </div>
-          <div className="flex justify-between">
-            <div className="w-[30%]">
+          <div className="flex justify-between max-[504px]:flex-col max-[504px]:gap-y-6">
+            <div className="w-[30%] max-[504px]:w-full">
               <Label>Termin</Label>
-              <div className="flex w-full gap-x-1">
+              <div className="flex w-full items-center gap-x-1">
                 <Input
                   type="number"
                   defaultValue={termin}
@@ -193,10 +193,12 @@ export default function PembelianKredit() {
                   }}
                   placeholder="Isi Berapa Hari"
                 ></Input>
-                <Label className="mt-2 text-lg">Hari</Label>
+                <Label className="px-1 text-lg">Hari</Label>
               </div>
             </div>
-            <div className={clsx("pointer-events-none w-[68%]")}>
+            <div
+              className={clsx("pointer-events-none w-[68%] max-[504px]:w-full")}
+            >
               <DatePicker
                 id="jatuhTempo"
                 label="Tanggal Jatuh Tempo"

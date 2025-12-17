@@ -656,7 +656,7 @@ export default function DataKreditCustomer() {
 
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between">
+      <div className="mb-5 flex justify-between gap-y-3 max-[504px]:flex-col">
         <form onSubmit={handleSearch}>
           <div className="flex gap-x-2">
             <Input

@@ -146,8 +146,8 @@ export default function ReturPenjualan() {
               }}
             />
           </div>
-          <div className="flex justify-between">
-            <div className="w-[70%]">
+          <div className="flex justify-between max-[504px]:flex-col max-[504px]:gap-y-6">
+            <div className="w-[70%] max-[504px]:w-full">
               <Label>Customer</Label>
               <SearchableSelect
                 options={options}
@@ -155,11 +155,11 @@ export default function ReturPenjualan() {
                 onChange={(e) => {
                   setkodeCustomer(e);
                 }}
-                classSpan="text-white"
+                classSpan="dark:text-white"
                 classDropdown="bg-white dark:bg-gray-900 bg-white"
               />
             </div>
-            <div className="w-[28%]">
+            <div className="w-[28%] max-[504px]:w-full">
               <Label>Saldo Hutang</Label>
               <Input defaultValue={formatRupiah(saldoHutang)} disabled></Input>
             </div>
