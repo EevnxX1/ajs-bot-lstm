@@ -85,6 +85,117 @@ class PembelianSupplierController extends Controller
         return response()->json(['message' => 'Pembelian supplier berhasil disimpan dan stok diperbarui']);
     }
 
+    public function update(Request $request, $kode)
+    {
+        $pembelian = PembelianSupplier::with('items')->where('kode_pembelian', $kode)->first();
+
+        if (! $pembelian) {
+            return response()->json(['message' => 'Data Pembelian Supplier tidak ditemukan'], 404);
+        }
+
+        $request->validate([
+            'tanggal' => 'required|date',
+            'termin' => 'nullable',
+            'tempo' => 'nullable',
+            'kode_supplier' => 'required|exists:supplier,kode_supplier',
+            'items' => 'required|array|min:1',
+            'items.*.kode_produk' => 'required|exists:produk,kode_produk',
+            'items.*.qty' => 'required|integer|min:1',
+            'items.*.harga_customer' => 'required|numeric|min:0',
+            'items.*.harga_supplier' => 'required|numeric|min:0',
+        ]);
+
+        // Revert stok berdasarkan item lama
+        foreach ($pembelian->items as $itemLama) {
+            Produk::where('kode_produk', $itemLama->kode_produk)
+                ->decrement('stok', $itemLama->qty);
+        }
+
+        // Revert saldo hutang jika pembelian kredit
+        if ($pembelian->termin || $pembelian->tempo) {
+            Supplier::where('kode_supplier', $pembelian->kode_supplier)
+                ->decrement('saldo_hutang', $pembelian->total_harga);
+        }
+
+        $total = collect($request->items)->sum(fn($i) => $i['qty'] * $i['harga_supplier']);
+
+        $pembelian->update([
+            'tanggal' => $request->tanggal,
+            'termin' => $request->termin,
+            'tempo' => $request->tempo,
+            'kode_supplier' => $request->kode_supplier,
+            'total_harga' => $total,
+        ]);
+
+        // ⬇️ Tambah saldo hutang jika pembelian kredit
+        if ($request->termin || $request->tempo) {
+            Supplier::where('kode_supplier', $request->kode_supplier)
+                ->increment('saldo_hutang', $total);
+        }
+
+        $tanggalInput = \Carbon\Carbon::parse($request->tanggal)->format('Ymd');
+        $angkaAcak = rand(100000, 999999);
+        $newCode = 'PBC' . $tanggalInput . $angkaAcak;
+
+        // Hapus item lama
+        PembelianSupplierContent::where('kode_pembelian', $kode)->delete();
+
+        foreach ($request->items as $index => $item) {
+            $finalContentCode = $newCode . $index;
+            PembelianSupplierContent::create(
+                [
+                    'kode_pembelian_content' => $finalContentCode,
+                    'kode_pembelian' => $kode,
+                    'kode_supplier' => $request->kode_supplier,
+                    'kode_produk' => $item['kode_produk'],
+                    'qty' => $item['qty'],
+                    'subtotal' => $item['qty'] * $item['harga_supplier'],
+                ]
+            );
+
+            // ⬆️ Update stok
+            Produk::where('kode_produk', $item['kode_produk'])
+                ->increment('stok', $item['qty']);
+
+                catatKartuStok($item['kode_produk'], $item['qty'], 'Stok masuk dari pembelian supplier (update)', $kode);
+
+            // ⬆️ Update harga supplier & customer
+            Produk::where('kode_produk', $item['kode_produk'])->update([
+                'harga_suplier' => $item['harga_supplier'],
+                'harga_customer' => $item['harga_customer']
+            ]);
+        }
+        return response()->json(['message' => 'Pembelian supplier berhasil diperbarui dan stok diperbarui']);
+    }
+
+    public function destroy($kode)
+    {
+        $pembelian = PembelianSupplier::where('kode_pembelian', $kode)->first();
+
+        if (! $pembelian) {
+            return response()->json(['message' => 'Data Pembelian Supplier tidak ditemukan'], 404);
+        }
+
+        // Revert stok berdasarkan item lama
+        foreach ($pembelian->items as $itemLama) {
+            Produk::where('kode_produk', $itemLama->kode_produk)
+                ->decrement('stok', $itemLama->qty);
+        }
+
+        // Revert saldo hutang jika pembelian kredit
+        if ($pembelian->termin || $pembelian->tempo) {
+            Supplier::where('kode_supplier', $pembelian->kode_supplier)
+                ->decrement('saldo_hutang', $pembelian->total_harga);
+        }
+
+        // Hapus item lama
+        PembelianSupplierContent::where('kode_pembelian', $kode)->delete();
+
+        $pembelian->delete();
+
+        return response()->json(['message' => 'Pembelian supplier berhasil dihapus']);
+    }
+
     public function histori(Request $request)
     {
         $query = PembelianSupplier::with(['items.produk', 'supplier'])

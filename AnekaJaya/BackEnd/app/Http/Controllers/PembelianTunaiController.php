@@ -97,8 +97,12 @@ class PembelianTunaiController extends Controller
 
         DB::beginTransaction();
 
+        // ubah $requrest->tanggal ke string datetime format
+        $tanggalInput = \Carbon\Carbon::parse($request->tanggal)->format('Ymd');
+        $angkaAcak = rand(1000000, 9999999);
+
         try {
-            $kodePembelian = 'PT' . now()->format('YmdHis');
+            $kodePembelian = 'PT' . $tanggalInput . $angkaAcak;
             PembelianTunai::create([
                 'kode_pembelian' => $kodePembelian,
                 'tanggal' => $request->tanggal,
@@ -107,7 +111,7 @@ class PembelianTunaiController extends Controller
             ]);
 
             foreach ($request->items as $index => $item) {
-                $kodeContent = 'PTC' . now()->format('YmdHis') . $index;
+                $kodeContent = 'PTC' . $tanggalInput . $angkaAcak . $index;
 
                 PembelianTunaiContent::create([
                     'kode_pembelian_content' => $kodeContent,
@@ -131,6 +135,138 @@ class PembelianTunaiController extends Controller
             DB::rollBack();
             return response()->json([
                 'message' => 'Gagal menyimpan transaksi',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function update(Request $request, $code)
+    {
+        $data = PembelianTunai::with('items.produk')->where('kode_pembelian', $code)->first();
+
+        if (!$data) {
+            return response()->json(['message' => 'Data Pembelian Tunai tidak ditemukan'], 404);
+        }
+        
+        
+        $request->validate([
+            'tanggal' => 'required|date',
+            'total_bayar' => 'required',
+            'items' => 'required|array|min:1',
+            'items.*.kode_produk' => 'required|exists:produk,kode_produk',
+            'items.*.qty' => 'required|integer|min:1',
+            'items.*.diskon' => 'nullable|integer|min:0',
+        ]);
+        
+
+        $produkMap = [];
+        $total = 0;
+
+        // Validasi stok dan hitung total
+        foreach ($request->items as $item) {
+            $produk = Produk::where('kode_produk', $item['kode_produk'])->first();
+
+            if (! $produk) {
+                return response()->json([
+                    'message' => "Produk dengan kode {$item['kode_produk']} tidak ditemukan"
+                ], 404);
+            }
+
+            if ($produk->stok < $item['qty']) {
+                return response()->json([
+                    'message' => "Stok produk {$produk->nama_produk} tidak mencukupi"
+                ], 400);
+            }
+
+            $harga = $produk->harga_customer ?? 0;
+            $diskon = $item['diskon'] ?? 0;
+            $withDiskon = $harga - $diskon;
+            $subtotal = $withDiskon * $item['qty'];
+            $total += $subtotal;
+
+            $produkMap[$item['kode_produk']] = $produk;
+        }
+        
+        DB::beginTransaction();
+
+        try {
+            $data->update([
+                'tanggal' => $request->tanggal,
+                'total_harga' => $total,
+                'total_bayar' => $request->total_bayar,
+            ]);
+
+            // 1. Kembalikan stok lama sebelum menghapus item lama (PENTING untuk update)
+            foreach ($data->items as $oldItem) {
+                $oldItem->produk->increment('stok', $oldItem->qty);
+                // Tambahkan catatan kartu stok untuk pembatalan stok lama jika perlu
+            }
+
+            // 2. Hapus konten lama
+            PembelianTunaiContent::where('kode_pembelian', $code)->delete();
+
+            // 3. Buat prefix baru
+            $tanggalInput = \Carbon\Carbon::parse($request->tanggal)->format('Ymd');
+            $angkaAcak = rand(1000000, 9999999);
+            $newCode = 'PTC' . $tanggalInput . $angkaAcak;
+
+            foreach ($request->items as $index => $item) {
+                // Gunakan format yang lebih unik agar tidak duplikat (Prefix + Index + Random)
+                // Atau cukup Prefix + Index jika Anda yakin $code unik
+                $finalContentCode = $newCode . $index; 
+
+                PembelianTunaiContent::create([
+                    'kode_pembelian_content' => $finalContentCode,
+                    'kode_pembelian' => $code,
+                    'kode_produk' => $item['kode_produk'],
+                    'qty' => $item['qty'],
+                    'diskon' => $item['diskon'] ?? 0,
+                ]);
+
+                // 4. Kurangi stok baru
+                $produk = $produkMap[$item['kode_produk']];
+                $produk->decrement('stok', $item['qty']);
+                
+                catatKartuStok($item['kode_produk'], $item['qty'], 'Stok keluar (Update Penjualan)', $code);
+            }
+
+            DB::commit();
+            return response()->json(['message' => 'Pembelian tunai berhasil diperbarui']);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['message' => 'Gagal', 'error' => $e->getMessage()], 500);
+        }
+    }
+
+    public function destroy($code)
+    {
+        $pembelian = PembelianTunai::where('kode_pembelian', $code)->first();
+
+        if (! $pembelian) {
+            return response()->json(['message' => 'Transaksi tidak ditemukan'], 404);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            // Kembalikan Stok Produk
+            foreach ($pembelian->items as $item) {
+                Produk::where('kode_produk', $item->kode_produk)->increment('stok', $item->qty);
+            }
+
+            // Hapus content lama
+            PembelianTunaiContent::where('kode_pembelian', $code)->delete();
+
+            $pembelian->delete();
+
+            DB::commit();
+
+            return response()->json(['message' => 'Pembelian tunai berhasil dihapus']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Gagal menghapus data',
                 'error' => $e->getMessage()
             ], 500);
         }

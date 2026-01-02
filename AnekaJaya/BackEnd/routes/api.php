@@ -26,7 +26,12 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
-
+    Route::get('/data-user', [AuthController::class, 'index']);
+    // buat akun baru
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/user/{id}', [AuthController::class, 'show']);
+    Route::put('/user/{id}', [AuthController::class, 'update']);
+    Route::delete('/user/{id}', [AuthController::class, 'destroy']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
     // ketegori
@@ -62,6 +67,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembelian-supplier', [PembelianSupplierController::class, 'index']);
     Route::get('/pembelian-supplier/{kode}', [PembelianSupplierController::class, 'show']);
     Route::post('/pembelian-supplier', [PembelianSupplierController::class, 'store']);
+    Route::put('/pembelian-supplier/{kode}', [PembelianSupplierController::class, 'update']);
+    Route::delete('/pembelian-supplier/{kode}', [PembelianSupplierController::class, 'destroy']);
 
     // pembayaran hutang supplier
     Route::get('/pembayaran-hutang', [PembayaranHutangSupplierController::class, 'index']);
@@ -87,6 +94,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembelian-kredit', [PembelianKreditController::class, 'index']);
     Route::get('/pembelian-kredit/{kode}', [PembelianKreditController::class, 'show']);
     Route::post('/pembelian-kredit', [PembelianKreditController::class, 'store']);
+    Route::put('/pembelian-kredit/{kode}', [PembelianKreditController::class, 'update']);
+    Route::delete('/pembelian-kredit/{kode}', [PembelianKreditController::class, 'destroy']);
 
     // pembayaran hutang customer
     Route::get('/pembayaran-hutang-customer', [PembayaranHutangCustomerController::class, 'index']);
@@ -97,6 +106,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembelian-tunai', [PembelianTunaiController::class, 'index']);
     Route::get('/pembelian-tunai/{kode}', [PembelianTunaiController::class, 'show']);
     Route::post('/pembelian-tunai', [PembelianTunaiController::class, 'store']);
+    Route::put('/pembelian-tunai/{kode}', [PembelianTunaiController::class, 'update']);
+    Route::delete('/pembelian-tunai/{kode}', [PembelianTunaiController::class, 'destroy']);
 
     // histori
     Route::get('/histori-pembelian-supplier', [PembelianSupplierController::class, 'histori']);

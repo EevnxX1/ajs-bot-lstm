@@ -106,6 +106,11 @@ const AppSidebar: React.FC = () => {
             path: "/supplier",
           },
           {
+            icon: <GroupIcon />,
+            name: "Data Kasir",
+            path: "/kasir",
+          },
+          {
             icon: <UserCircleIcon />,
             name: "User Profile",
             path: "/profile",
