@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { InfoIcon, FileIcon } from "@/icons";
+import { ListIcon } from "@/icons";
 import Image from "next/image";
 import clsx from "clsx";
 import Swal from "sweetalert2";
@@ -256,6 +256,46 @@ export default function DataLaporanPenjualanCash() {
   };
   // Membuat fungsi export data
 
+  const handleAction = (order: Order) => {
+    // buat modal untuk action detail, print, edit, delete
+
+    function ActionOption() {
+      return (
+        <section className="flex flex-wrap justify-center gap-2">
+          <Button
+            size="sm"
+            onClick={() => handleProduk(order)}
+            className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 text-white"
+          >
+            Detail
+          </Button>
+          <Link
+            href={`../cetak_invoice?kode_invoice=${order.kode_pembelian}`}
+            target="_blank"
+          >
+            <Button
+              size="sm"
+              className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 text-white"
+            >
+              Cetak Invoice
+            </Button>
+          </Link>
+        </section>
+      );
+    }
+
+    MySwal.fire({
+      title: "Action",
+      text: "Pilih Aksi",
+      icon: "question",
+      showConfirmButton: false,
+      showCloseButton: true,
+      html: <ActionOption />,
+      background: "#23272a",
+      color: "#fff",
+    });
+  };
+
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
@@ -337,7 +377,15 @@ export default function DataLaporanPenjualanCash() {
                         ? "total bayar tidak ditemukan"
                         : `Rp. ${formatRupiah(order.total_bayar)}`}
                     </TableCell>
-                    <div className="mt-2 flex pl-2">
+                    <TableCell className="mt-2 ml-6 flex items-center justify-start">
+                      <button
+                        className="text-brand-500 cursor-pointer"
+                        onClick={() => handleAction(order)}
+                      >
+                        <ListIcon />
+                      </button>
+                    </TableCell>
+                    {/* <div className="mt-2 flex pl-2">
                       <button
                         onClick={() => handleProduk(order)}
                         className={
@@ -360,7 +408,7 @@ export default function DataLaporanPenjualanCash() {
                           <FileIcon />
                         </button>
                       </Link>
-                    </div>
+                    </div> */}
                   </TableRow>
                 ))}
               </TableBody>
