@@ -172,6 +172,12 @@ class PembelianTunaiController extends Controller
                 ], 404);
             }
 
+            // kembalikan dulu stok lama sebelum validasi
+            $existingItem = $data->items->firstWhere('kode_produk', $item['kode_produk']);
+            if ($existingItem) {
+                $produk->increment('stok', $existingItem->qty);
+            }
+
             if ($produk->stok < $item['qty']) {
                 return response()->json([
                     'message' => "Stok produk {$produk->nama_produk} tidak mencukupi"
@@ -195,12 +201,6 @@ class PembelianTunaiController extends Controller
                 'total_harga' => $total,
                 'total_bayar' => $request->total_bayar,
             ]);
-
-            // 1. Kembalikan stok lama sebelum menghapus item lama (PENTING untuk update)
-            foreach ($data->items as $oldItem) {
-                $oldItem->produk->increment('stok', $oldItem->qty);
-                // Tambahkan catatan kartu stok untuk pembatalan stok lama jika perlu
-            }
 
             // 2. Hapus konten lama
             PembelianTunaiContent::where('kode_pembelian', $code)->delete();
