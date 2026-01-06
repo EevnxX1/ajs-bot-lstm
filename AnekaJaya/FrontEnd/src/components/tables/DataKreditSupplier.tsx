@@ -7,7 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/table";
-import { InfoIcon, PencilIcon, FileIcon } from "@/icons";
+import { ListIcon } from "@/icons";
 import Badge from "../ui/badge/Badge";
 import Image from "next/image";
 import clsx from "clsx";
@@ -19,6 +19,7 @@ import Select from "../form/Select";
 import DatePicker from "../form/date-picker";
 import * as XLSX from "xlsx";
 import Link from "next/link";
+import SearchableSelect from "../form/SearchableSelect";
 
 const MySwal = withReactContent(Swal);
 
@@ -43,6 +44,8 @@ interface Order {
       nama_produk: string;
       satuan: string;
       harga_customer: number;
+      harga_suplier: number;
+      stok: number;
     };
   }[];
 }
@@ -649,6 +652,617 @@ export default function DataKreditSupplier() {
   };
   // Membuat fungsi export data
 
+  const handleAction = (order: Order) => {
+    // buat modal untuk action detail, print, edit, delete
+
+    function ActionOption() {
+      return (
+        <section className="flex flex-wrap justify-start gap-2">
+          <Button
+            size="sm"
+            onClick={() => handleDetail(order)}
+            className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+          >
+            Detail Pembayaran Hutang
+          </Button>
+          <Link
+            href={`../invoice_supplier?kode_invoice=${order.kode_pembelian}`}
+            target="_blank"
+          >
+            <Button
+              size="sm"
+              className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+            >
+              Cetak Invoice
+            </Button>
+          </Link>
+          {Number(order.total_harga) -
+            (dataPembayaran.reduce((total, pembayaran) => {
+              if (pembayaran.kode_pembelian === order.kode_pembelian) {
+                return total + pembayaran.jumlah_bayar;
+              }
+              return total;
+            }, 0) || 0) >
+          0 ? (
+            <Button
+              size="sm"
+              onClick={() => handleBayar(order)}
+              className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+            >
+              Bayar Hutang
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              disabled
+              className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+            >
+              Bayar Hutang
+            </Button>
+          )}
+          <Button
+            size="sm"
+            onClick={() => handleEdit(order)}
+            className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+          >
+            Edit Data
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => handleDelete(order)}
+            className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+          >
+            Hapus Data
+          </Button>
+        </section>
+      );
+    }
+
+    MySwal.fire({
+      title: "Action",
+      text: "Pilih Aksi",
+      icon: "question",
+      showConfirmButton: false,
+      showCloseButton: true,
+      html: <ActionOption />,
+      background: "#23272a",
+      color: "#fff",
+    });
+  };
+
+  // handleDelete
+  const handleDelete = async (order: Order) => {
+    Swal.fire({
+      title: `Apakah Anda yakin Ingin Menghapus pembelian kredit dari Supplier ${order.supplier.nama_supplier}?`,
+      text: "Data yang dihapus tidak dapat dikembalikan!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Ya, hapus!",
+      cancelButtonText: "Batal",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const token = localStorage.getItem("token");
+        fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/pembelian-supplier/${order.kode_pembelian}`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+          .then((response) => {
+            if (response.status === 200 || response.status === 201) {
+              // Jika penghapusan berhasil, refresh data
+              setData((prevData) =>
+                prevData.filter((item) => item.id !== order.id),
+              );
+              Swal.fire("Dihapus!", "Data berhasil dihapus.", "success");
+            } else {
+              Swal.fire(
+                "Gagal!",
+                "Terjadi kesalahan saat menghapus data.",
+                "error",
+              );
+            }
+          })
+          .catch((error) => {
+            console.error("Error deleting data:", error);
+            Swal.fire(
+              "Gagal!",
+              "Terjadi kesalahan saat menghapus data.",
+              "error",
+            );
+          });
+      }
+    });
+  };
+  // handleDelete
+
+  // handleEdit
+  const handleEdit = async (order: Order) => {
+    const token = localStorage.getItem("token") || "";
+
+    // 1. Fetch data produk untuk pilihan di SearchableSelect
+    async function fetchProdukOptions(token: string) {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/produk`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      return (data || []).map(
+        (item: {
+          kode_produk: string;
+          nama_produk: string;
+          harga_customer: number;
+          harga_suplier: number;
+          stok: number;
+        }) => ({
+          value: item.kode_produk,
+          label: item.nama_produk,
+          price: item.harga_customer, // Kita simpan harga di sini
+          harga_supplier: item.harga_suplier,
+          stok: item.stok,
+        }),
+      );
+    }
+    const produkOptions = await fetchProdukOptions(token);
+    async function fetchCustomerOptions(token: string) {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/supplier`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      );
+      const data = await res.json();
+      return (data || []).map(
+        (item: {
+          kode_supplier: string;
+          nama_supplier: string;
+          saldo_hutang: number;
+        }) => ({
+          value: item.kode_supplier,
+          label: item.nama_supplier,
+          saldo_hutang: item.saldo_hutang,
+        }),
+      );
+    }
+    const supplierOptions = await fetchCustomerOptions(token);
+
+    // Helper untuk format rupiah di tampilan
+    const formatRupiah = (angka: number) => {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+      }).format(angka);
+    };
+
+    function formatRupiah2(value: string | number) {
+      const numberString = value.toString().replace(/\D/g, "");
+      return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function EditForm() {
+      // State Utama Transaksi
+      const [dataPembelian, setDataPembelian] = useState({
+        tanggal: order.tanggal,
+        termin: order.termin,
+        tempo: order.tempo,
+        kode_supplier: order.kode_supplier,
+        items: order.items.map((item) => ({
+          kode_produk: item.produk.kode_produk,
+          qty: item.qty,
+          harga_satuan: item.produk.harga_customer || 0, // Harga asli produk
+          harga_supplier: item.produk.harga_suplier || 0, // Harga supplier
+          stok: item.produk.stok || 0,
+        })),
+      });
+      const [saldoHutang, setSaldoHutang] = useState<number>(
+        order.supplier.saldo_hutang,
+      );
+      const [selectedKet, setSelectedKet] = useState<string>("");
+
+      // --- LOGIKA PERHITUNGAN ---
+      // 1. Hitung Subtotal per baris & Total Seluruhnya
+      const hitungTotalSeluruhnya = () => {
+        return dataPembelian.items.reduce((acc, item) => {
+          const totalPerItem = item.harga_supplier * (!item.qty ? 0 : item.qty);
+          return acc + totalPerItem;
+        }, 0);
+      };
+      const totalHargaSemua = hitungTotalSeluruhnya();
+
+      // --- LOGIKA ACTION ---
+      const handleItemChange = (
+        index: number,
+        field: string,
+        value: string | number,
+      ) => {
+        const newItems = [...dataPembelian.items];
+        newItems[index] = { ...newItems[index], [field]: value };
+        setDataPembelian({ ...dataPembelian, items: newItems });
+      };
+
+      const tambahProduk = () => {
+        setDataPembelian({
+          ...dataPembelian,
+          items: [
+            ...dataPembelian.items,
+            {
+              kode_produk: "",
+              qty: 1,
+              harga_satuan: 0,
+              harga_supplier: 0,
+              stok: 0,
+            },
+          ],
+        });
+      };
+
+      const hapusProduk = (index: number) => {
+        const newItems = dataPembelian.items.filter((_, i) => i !== index);
+        setDataPembelian({ ...dataPembelian, items: newItems });
+      };
+
+      useEffect(() => {
+        setDataPembelian((prevData) => {
+          if (prevData.termin && prevData.tanggal) {
+            const now = new Date(prevData.tanggal);
+            now.setDate(now.getDate() + parseInt(prevData.termin));
+            const formatted = now.toISOString().split("T")[0]; // Format: YYYY-MM-DD
+            return { ...prevData, tempo: formatted };
+          } else {
+            return { ...prevData, tempo: prevData.tanggal };
+          }
+        });
+      }, [dataPembelian.termin, dataPembelian.tanggal]);
+
+      const handleSimpan = async () => {
+        console.log("Menyimpan data:", dataPembelian);
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/pembelian-supplier/${order.kode_pembelian}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              tanggal: dataPembelian.tanggal,
+              termin: parseInt(dataPembelian.termin),
+              tempo: dataPembelian.tempo,
+              kode_supplier: dataPembelian.kode_supplier,
+              items: dataPembelian.items.map((item) => ({
+                kode_produk: item.kode_produk,
+                qty: item.qty,
+                harga_customer: item.harga_satuan,
+                harga_supplier: item.harga_supplier,
+              })),
+            }),
+          },
+        );
+
+        if (res.ok) {
+          Swal.fire("Berhasil", "Data diperbarui", "success").then(() =>
+            window.location.reload(),
+          );
+        } else {
+          // jika gagal message dari backend di sampaikan di sini
+          const errorData = await res.json();
+          Swal.showValidationMessage(`Gagal menyimpan: ${errorData.message}`);
+        }
+      };
+
+      return (
+        <div className="p-2 text-left text-white">
+          {/* Tanggal */}
+          <div className="mb-4">
+            <label className="text-sm">Tanggal Transaksi</label>
+            <DatePicker
+              id="tanggal"
+              className="mt-1 w-full rounded border border-gray-700 bg-gray-800 p-2 text-white"
+              placeholder="Pilih Tanggal Transaksi"
+              defaultDate={dataPembelian.tanggal}
+              onChange={(dates, currentDateString) => {
+                setDataPembelian({
+                  ...dataPembelian,
+                  tanggal: currentDateString,
+                });
+              }}
+            />
+          </div>
+          <div className="flex items-center gap-1">
+            <div className="mb-4 w-full">
+              <label className="text-sm">Pilih Supplier</label>
+              <SearchableSelect
+                options={supplierOptions}
+                defaultValue={
+                  supplierOptions.find(
+                    (opt: {
+                      value: string;
+                      label: string;
+                      saldo_hutang: number;
+                    }) => opt.value === dataPembelian.kode_supplier,
+                  )?.value
+                }
+                onChange={(e: string) => {
+                  // 1. Cari dulu data supplier-nya
+                  const supplierTerpilih = supplierOptions.find(
+                    (opt: {
+                      value: string;
+                      label: string;
+                      saldo_hutang: number;
+                    }) => opt.value === e,
+                  );
+                  const saldo = supplierTerpilih?.saldo_hutang || 0;
+
+                  // 3. Simpan ke state satu kali saja
+                  setDataPembelian({
+                    ...dataPembelian,
+                    kode_supplier: e,
+                  });
+                  setSaldoHutang(saldo);
+                }}
+                classDropdown="bg-gray-900 text-white w-full"
+              />
+            </div>
+            <div className="mb-4">
+              <label className="text-sm">Saldo Hutang</label>
+              <Input
+                disabled
+                value={formatRupiah(saldoHutang)}
+                className="bg-gray-900 text-white"
+              />
+            </div>
+          </div>
+          <div className="mb-4 w-full">
+            <label className="text-sm">Ket Pembelian</label>
+            <Select
+              options={[
+                { value: "Cash", label: "Cash" },
+                { value: "Kredit", label: "Kredit" },
+              ]}
+              placeholder="Pilih Ket Pembelian"
+              onChange={(e) => {
+                setSelectedKet(e);
+                if (e === "Cash") {
+                  setDataPembelian({ ...dataPembelian, termin: "0" });
+                }
+              }}
+              className="w-full bg-gray-900 text-white"
+            />
+          </div>
+          <div
+            className={clsx("items-center gap-1", {
+              hidden: selectedKet !== "Kredit",
+              flex: selectedKet === "Kredit",
+            })}
+          >
+            <div className="mb-4 w-full">
+              <label className="text-sm">Termin</label>
+              <Input
+                type="number"
+                value={dataPembelian.termin}
+                onChange={(e) =>
+                  setDataPembelian({
+                    ...dataPembelian,
+                    termin: e.target.value,
+                  })
+                }
+                className="w-full bg-gray-900 text-white"
+              />
+            </div>
+            <div className="pointer-events-none mb-4 w-[300px]">
+              <label className="text-sm">Jatuh Tempo</label>
+              <DatePicker
+                id="TanggalJatuhTempo"
+                placeholder="Select a date"
+                defaultDate={dataPembelian.tempo}
+                // onChange={(dates, currentDateString) => {
+                //   // Handle your logic
+                //   console.log({ dates, currentDateString });
+                //   setJatuhTempo(currentDateString);
+                // }}
+              />
+            </div>
+          </div>
+
+          <hr className="mb-4 border-gray-700" />
+
+          {/* List Produk */}
+          <div className="mb-4 max-h-60 overflow-y-auto rounded border border-gray-800 p-2">
+            {dataPembelian.items.map((item, index) => {
+              const defaultQty = !item.qty ? 0 : item.qty;
+              const currentSubtotal = item.harga_supplier * defaultQty;
+              return (
+                <div
+                  key={index}
+                  className="relative mb-3 rounded-lg border-l-4 border-blue-500 bg-gray-800 p-3 pt-6"
+                >
+                  <button
+                    onClick={() => hapusProduk(index)}
+                    className="absolute top-3 right-2 rounded border border-red-500 px-2 py-1 text-xs font-bold text-red-500 hover:bg-red-500 hover:text-white"
+                  >
+                    Hapus
+                  </button>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="col-span-2">
+                      <label className="text-[10px] text-gray-400">
+                        Pilih Produk
+                      </label>
+                      <SearchableSelect
+                        options={produkOptions}
+                        defaultValue={
+                          produkOptions.find(
+                            (opt: {
+                              value: string;
+                              label: string;
+                              price: number;
+                              stok: number;
+                            }) => opt.value === item.kode_produk,
+                          )?.value
+                        }
+                        onChange={(e) => {
+                          // 1. Cari dulu data produknya
+                          const produkTerpilih = produkOptions.find(
+                            (opt: {
+                              value: string;
+                              label: string;
+                              price: number;
+                              harga_supplier: number;
+                            }) => opt.value === e,
+                          );
+                          const hargaBaru = produkTerpilih?.price || 0;
+                          const hargaSupplier =
+                            produkTerpilih?.harga_supplier || 0;
+
+                          // 2. Update sekaligus dalam satu fungsi agar tidak tertimpa
+                          const newItems = [...dataPembelian.items];
+                          newItems[index] = {
+                            ...newItems[index],
+                            kode_produk: e, // Update kodenya
+                            harga_satuan: hargaBaru, // Update harganya
+                            harga_supplier: hargaSupplier, // Update harga supplier
+                            stok: produkTerpilih?.stok || 0, // Update stoknya
+                          };
+
+                          // 3. Simpan ke state satu kali saja
+                          setDataPembelian({
+                            ...dataPembelian,
+                            items: newItems,
+                          });
+                        }}
+                        classDropdown="bg-gray-900 text-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-gray-400">
+                        Harga Customer
+                      </label>
+                      <input
+                        value={formatRupiah2(item.harga_satuan)}
+                        className="w-full rounded bg-gray-700 p-2 text-xs"
+                        onChange={(e) => {
+                          const rawValue = e.target.value.replace(/\D/g, "");
+                          handleItemChange(
+                            index,
+                            "harga_satuan",
+                            parseInt(rawValue) || 0,
+                          );
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-gray-400">
+                        Harga Barang Satuan
+                      </label>
+                      <input
+                        value={formatRupiah2(item.harga_supplier)}
+                        className="w-full rounded bg-gray-700 p-2 text-xs"
+                        onChange={(e) => {
+                          const rawValue = e.target.value.replace(/\D/g, "");
+                          handleItemChange(
+                            index,
+                            "harga_supplier",
+                            parseInt(rawValue) || 0,
+                          );
+                        }}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] text-gray-400">Qty</label>
+                      <input
+                        type="number"
+                        value={item.qty}
+                        onChange={(e) =>
+                          handleItemChange(
+                            index,
+                            "qty",
+                            parseInt(e.target.value),
+                          )
+                        }
+                        className="w-full rounded bg-gray-700 p-2 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-gray-400">
+                        Sisa Stok
+                      </label>
+                      <input
+                        disabled
+                        value={item.stok}
+                        className="w-full rounded bg-blue-900/30 p-2 text-xs font-bold"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-gray-400">
+                        Subtotal
+                      </label>
+                      <input
+                        disabled
+                        value={formatRupiah(currentSubtotal)}
+                        className="w-full rounded bg-blue-900/30 p-2 text-xs font-bold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={tambahProduk}
+            className="mb-4 w-full rounded bg-blue-600 p-2 text-sm hover:bg-blue-700"
+          >
+            + Tambah Produk
+          </button>
+
+          {/* Ringkasan Pembayaran */}
+          <div className="space-y-2 rounded-lg border border-gray-700 bg-gray-900 p-3">
+            <div className="flex justify-between">
+              <span className="text-sm">Total Harga Seluruh:</span>
+              <span className="font-bold text-blue-400">
+                {formatRupiah(totalHargaSemua)}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-5 flex gap-2">
+            <button
+              onClick={handleSimpan}
+              className="flex-1 rounded bg-green-600 p-2 font-bold"
+            >
+              Update & Simpan
+            </button>
+            <button
+              onClick={() => Swal.close()}
+              className="flex-1 rounded bg-gray-700 p-2"
+            >
+              Batal
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    // Menampilkan SweetAlert
+    await MySwal.fire({
+      title: "Edit Transaksi Supplier",
+      html: <EditForm />,
+      showConfirmButton: false,
+      background: "#23272a",
+      color: "#fff",
+      width: "500px",
+    });
+  };
+  // handleEdit
+
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
@@ -807,7 +1421,7 @@ export default function DataKreditSupplier() {
                         </Badge>
                       )}
                     </TableCell>
-                    {Number(order.total_harga) -
+                    {/* {Number(order.total_harga) -
                       (dataPembayaran.reduce((total, pembayaran) => {
                         if (
                           pembayaran.kode_pembelian === order.kode_pembelian
@@ -878,7 +1492,16 @@ export default function DataKreditSupplier() {
                           </button>
                         </Link>
                       </div>
-                    )}
+                    )} */}
+                    <TableCell className="py-3 pl-6 text-start">
+                      <button
+                        className="text-brand-500 cursor-pointer"
+                        onClick={() => handleAction(order)}
+                        title="Opsi Aksi"
+                      >
+                        <ListIcon />
+                      </button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

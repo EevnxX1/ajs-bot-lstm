@@ -7,7 +7,6 @@ import {
   ChevronDownIcon,
   GridIcon,
   HorizontaLDots,
-  UserCircleIcon,
   FolderIcon,
   GroupIcon,
 } from "../icons/index";
@@ -110,11 +109,6 @@ const AppSidebar: React.FC = () => {
             name: "Data Kasir",
             path: "/kasir",
           },
-          {
-            icon: <UserCircleIcon />,
-            name: "User Profile",
-            path: "/profile",
-          },
         ]
       : [
           {
@@ -133,11 +127,6 @@ const AppSidebar: React.FC = () => {
                 pro: false,
               },
             ],
-          },
-          {
-            icon: <UserCircleIcon />,
-            name: "User Profile",
-            path: "/profile",
           },
         ];
 

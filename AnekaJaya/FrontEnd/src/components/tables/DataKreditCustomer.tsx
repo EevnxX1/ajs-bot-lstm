@@ -44,6 +44,7 @@ interface Order {
       nama_produk: string;
       satuan: string;
       harga_customer: number;
+      stok: number;
     };
   }[];
 }
@@ -799,10 +800,12 @@ export default function DataKreditCustomer() {
           kode_produk: string;
           nama_produk: string;
           harga_customer: number;
+          stok: number;
         }) => ({
           value: item.kode_produk,
           label: item.nama_produk,
           price: item.harga_customer, // Kita simpan harga di sini
+          stok: item.stok,
         }),
       );
     }
@@ -839,11 +842,6 @@ export default function DataKreditCustomer() {
       }).format(angka);
     };
 
-    function formatRupiah2(value: string | number) {
-      const numberString = value.toString().replace(/\D/g, "");
-      return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-    }
-
     function EditForm() {
       // State Utama Transaksi
       const [dataPembelian, setDataPembelian] = useState({
@@ -854,9 +852,12 @@ export default function DataKreditCustomer() {
           kode_produk: item.produk.kode_produk,
           qty: item.qty,
           harga_satuan: item.produk.harga_customer || 0, // Harga asli produk
+          stok: item.produk.stok || 0,
         })),
       });
-      const [saldoHutang, setSaldoHutang] = useState<number>(0);
+      const [saldoHutang, setSaldoHutang] = useState<number>(
+        order.customer.saldo_hutang,
+      );
       const [jatuhTempo, setJatuhTempo] = useState<string>(order.tempo);
 
       // --- LOGIKA PERHITUNGAN ---
@@ -885,7 +886,7 @@ export default function DataKreditCustomer() {
           ...dataPembelian,
           items: [
             ...dataPembelian.items,
-            { kode_produk: "", qty: 1, harga_satuan: 0 },
+            { kode_produk: "", qty: 1, harga_satuan: 0, stok: 0 },
           ],
         });
       };
@@ -919,7 +920,7 @@ export default function DataKreditCustomer() {
             body: JSON.stringify({
               kode_customer: dataPembelian.kode_customer,
               tanggal: dataPembelian.tanggal,
-              termin: dataPembelian.termin,
+              termin: parseInt(dataPembelian.termin),
               items: dataPembelian.items.map((item) => ({
                 kode_produk: item.kode_produk,
                 qty: item.qty,
@@ -958,7 +959,7 @@ export default function DataKreditCustomer() {
             />
           </div>
           <div className="flex items-center gap-1">
-            <div className="mb-4">
+            <div className="mb-4 w-full">
               <label className="text-sm">Pilih Customer</label>
               <SearchableSelect
                 options={customerOptions}
@@ -988,24 +989,23 @@ export default function DataKreditCustomer() {
                     kode_customer: e,
                   });
                   setSaldoHutang(saldo);
-                  console.log({ saldo });
                 }}
-                classDropdown="bg-gray-900 text-white"
+                classDropdown="bg-gray-900 text-white w-full"
               />
             </div>
             <div className="mb-4">
               <label className="text-sm">Saldo Hutang</label>
-              <input
+              <Input
                 disabled
                 value={formatRupiah(saldoHutang)}
-                className="w-full rounded bg-gray-700 p-2 text-xs"
+                className="bg-gray-900 text-white"
               />
             </div>
           </div>
-          <div>
-            <div className="mb-4">
+          <div className="flex items-center gap-1">
+            <div className="mb-4 w-full">
               <label className="text-sm">Termin</label>
-              <input
+              <Input
                 type="number"
                 value={dataPembelian.termin}
                 onChange={(e) =>
@@ -1014,21 +1014,20 @@ export default function DataKreditCustomer() {
                     termin: e.target.value,
                   })
                 }
-                className="w-full rounded bg-gray-700 p-2 text-xs"
+                className="w-full bg-gray-900 text-white"
               />
             </div>
-            <div className="pointer-events-none mb-4">
+            <div className="pointer-events-none mb-4 w-[300px]">
               <label className="text-sm">Jatuh Tempo</label>
               <DatePicker
-                id="jatuhTempo"
-                label="Tanggal Jatuh Tempo"
+                id="TanggalJatuhTempo"
                 placeholder="Select a date"
                 defaultDate={jatuhTempo}
-                onChange={(dates, currentDateString) => {
-                  // Handle your logic
-                  console.log({ dates, currentDateString });
-                  setJatuhTempo(currentDateString);
-                }}
+                // onChange={(dates, currentDateString) => {
+                //   // Handle your logic
+                //   console.log({ dates, currentDateString });
+                //   setJatuhTempo(currentDateString);
+                // }}
               />
             </div>
           </div>
@@ -1039,8 +1038,7 @@ export default function DataKreditCustomer() {
           <div className="mb-4 max-h-60 overflow-y-auto rounded border border-gray-800 p-2">
             {dataPembelian.items.map((item, index) => {
               const defaultQty = !item.qty ? 0 : item.qty;
-              const currentSubtotal =
-                (item.harga_satuan - item.diskon) * defaultQty;
+              const currentSubtotal = item.harga_satuan * defaultQty;
               return (
                 <div
                   key={index}
@@ -1066,6 +1064,7 @@ export default function DataKreditCustomer() {
                               value: string;
                               label: string;
                               price: number;
+                              stok: number;
                             }) => opt.value === item.kode_produk,
                           )?.value
                         }
@@ -1086,6 +1085,7 @@ export default function DataKreditCustomer() {
                             ...newItems[index],
                             kode_produk: e, // Update kodenya
                             harga_satuan: hargaBaru, // Update harganya
+                            stok: produkTerpilih?.stok || 0, // Update stoknya
                           };
 
                           // 3. Simpan ke state satu kali saja
@@ -1124,26 +1124,16 @@ export default function DataKreditCustomer() {
                         className="w-full rounded bg-gray-700 p-2 text-xs"
                       />
                     </div>
-
                     <div>
                       <label className="text-[10px] text-gray-400">
-                        Diskon (Rp)
+                        Sisa Stok
                       </label>
                       <input
-                        id="diskon"
-                        type="text"
-                        value={formatRupiah2(String(item.diskon))}
-                        onChange={(e) =>
-                          handleItemChange(
-                            index,
-                            "diskon",
-                            parseInt(e.target.value.replace(/\D/g, "")) || 0,
-                          )
-                        }
-                        className="w-full rounded bg-gray-700 p-2 text-xs"
+                        disabled
+                        value={item.stok}
+                        className="w-full rounded bg-blue-900/30 p-2 text-xs font-bold"
                       />
                     </div>
-
                     <div>
                       <label className="text-[10px] text-gray-400">
                         Subtotal
@@ -1175,30 +1165,6 @@ export default function DataKreditCustomer() {
                 {formatRupiah(totalHargaSemua)}
               </span>
             </div>
-            <div>
-              <label className="text-xs text-gray-400">
-                Total Bayar (Input Cash)
-              </label>
-              <div className="flex items-center gap-x-2">
-                <span className="w-[35px] text-xl">Rp. </span>
-                <input
-                  type="text"
-                  value={formatRupiah2(bayar)}
-                  onChange={(e) =>
-                    setBayar(parseInt(e.target.value.replace(/\D/g, "")) || 0)
-                  }
-                  className="mt-1 w-full rounded border border-green-700 bg-gray-800 p-2"
-                />
-              </div>
-            </div>
-            <div className="flex justify-between border-t border-gray-700 pt-2">
-              <span className="text-sm">Kembalian:</span>
-              <span
-                className={`font-bold ${kembalian < 0 ? "text-red-500" : "text-green-500"}`}
-              >
-                {formatRupiah(kembalian)}
-              </span>
-            </div>
           </div>
 
           <div className="mt-5 flex gap-2">
@@ -1221,7 +1187,7 @@ export default function DataKreditCustomer() {
 
     // Menampilkan SweetAlert
     await MySwal.fire({
-      title: "Edit Transaksi Penjualan",
+      title: "Edit Transaksi Kredit",
       html: <EditForm />,
       showConfirmButton: false,
       background: "#23272a",

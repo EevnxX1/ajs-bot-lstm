@@ -1,15 +1,16 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { Dropdown } from "../ui/dropdown/Dropdown";
-import { DropdownItem } from "../ui/dropdown/DropdownItem";
+// import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { useAuth } from "../auth/auth";
 import Swal from "sweetalert2";
 import { UserCircleIcon } from "@/icons";
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
-  const [name, setName] = useState("!");
-  const [email, setEmail] = useState("!");
+  const [name, setName] = useState("Loading");
+  const [email, setEmail] = useState("Loading");
+  const [role, setRole] = useState("Loading");
   const { logout } = useAuth();
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function UserDropdown() {
           const data = await response.json();
           setName(data.name);
           setEmail(data.email);
+          setRole(data.role);
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
@@ -111,9 +113,12 @@ export default function UserDropdown() {
           <span className="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400">
             {email}
           </span>
+          <span className="text-theme-xs mt-0.5 block text-gray-500 dark:text-gray-400">
+            Role: {role}
+          </span>
         </div>
 
-        <ul className="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800">
+        {/* <ul className="flex flex-col gap-1 border-b border-gray-200 pt-4 pb-3 dark:border-gray-800">
           <li>
             <DropdownItem
               onItemClick={closeDropdown}
@@ -139,8 +144,11 @@ export default function UserDropdown() {
               Profile
             </DropdownItem>
           </li>
-        </ul>
-        <form onSubmit={handleSubmit}>
+        </ul> */}
+        <form
+          onSubmit={handleSubmit}
+          className="mt-3 border-t border-gray-200 dark:border-gray-800"
+        >
           <button
             type="submit"
             className="group text-theme-sm mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"

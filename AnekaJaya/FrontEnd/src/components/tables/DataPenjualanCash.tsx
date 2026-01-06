@@ -14,6 +14,8 @@ import withReactContent from "sweetalert2-react-content";
 import Input from "../form/input/InputField";
 import SearchableSelect from "../form/SearchableSelect";
 import Link from "next/link";
+import DatePicker from "../form/date-picker";
+import clsx from "clsx";
 
 const MySwal = withReactContent(Swal);
 
@@ -45,6 +47,7 @@ export default function DataPenjualanCash() {
   const [totalBayar, setTotalBayar] = useState("");
   const [totalKembalian, setTotalKembalian] = useState(0);
   const linkRef = useRef<HTMLAnchorElement>(null);
+  const [editTanggal, setEditTanggal] = useState(false);
 
   //   untuk tanggal kita isi valuenya dengan tanggal saat ini
   useEffect(() => {
@@ -420,13 +423,54 @@ export default function DataPenjualanCash() {
   return (
     <div className="flex flex-col">
       <div className="mb-5 flex justify-between gap-x-5 max-[504px]:mt-[-15px] max-[504px]:flex-col max-[504px]:gap-y-2">
-        <Button onClick={handleCreate} className="max-[504px]:order-2">
+        <Button
+          onClick={handleCreate}
+          className="h-[50px] px-4 py-2 max-[504px]:order-2"
+        >
           Tambah Barang +
         </Button>
-        <div className="flex items-center gap-x-2 text-black max-[504px]:order-1 max-[504px]:justify-between max-[504px]:gap-x-0 dark:text-gray-400">
-          <label className="text-lg">Tanggal:</label>
-          <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3 text-lg max-[504px]:px-0">
+        <div className="flex flex-col items-end gap-2 text-black max-[504px]:order-1 max-[504px]:justify-between max-[504px]:gap-x-0 dark:text-gray-400">
+          <label className="group order-2 mr-5 flex cursor-pointer items-center gap-x-1 select-none">
+            <span className="group-hover:text-brand-400 group-hover:underline">
+              Ubah tanggal
+            </span>
+            <input
+              className="accent-brand-500 hover:border-brand-500 dark:hover:border-brand-400 cursor-pointer rounded-full border border-black/20 bg-white/0 text-black dark:border-white/[0.05] dark:bg-white/0 dark:text-gray-400"
+              type="checkbox"
+              name=""
+              id=""
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setEditTanggal(true);
+                } else {
+                  setEditTanggal(false);
+                  setDataPembelian((prevData) => ({
+                    ...prevData,
+                    tanggal: new Date().toISOString().split("T")[0],
+                  }));
+                }
+              }}
+            />
+          </label>
+          <div className="order-1 flex items-center gap-x-2">
+            <label className="text-lg">Tanggal:</label>
+            {/* <div className="rounded-sm border border-white/[0.03] bg-white/[0.03] px-3 text-lg max-[504px]:px-0">
             {dataPembelian.tanggal}
+          </div> */}
+            <DatePicker
+              defaultDate={dataPembelian.tanggal}
+              id="tanggal"
+              onChange={(dates, currentDateString) => {
+                setDataPembelian((prevData) => ({
+                  ...prevData,
+                  tanggal: currentDateString,
+                }));
+              }}
+              className={clsx("", {
+                "pointer-events-auto": editTanggal === true,
+                "pointer-events-none": editTanggal === false,
+              })}
+            />
           </div>
         </div>
       </div>
