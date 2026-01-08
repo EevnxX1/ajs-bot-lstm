@@ -1,10 +1,9 @@
-// File: src/app/cetak_invoice/page.tsx
+// File: src/app/cetak_invoice_customer/page.tsx
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 
-// ... (Interface ItemData dan InvoiceData tetap sama) ...
 interface itemData {
   nama_produk: string;
   qty: number;
@@ -12,7 +11,8 @@ interface itemData {
   subtotal: number;
 }
 
-const CetakInvoicePage = () => {
+// Logika dan UI Asli dipindahkan ke komponen ini
+const InvoiceContent = () => {
   const searchParams = useSearchParams();
   const invoiceParam = searchParams.get("kode_invoice");
   const [tanggal, setTanggal] = useState("");
@@ -24,12 +24,7 @@ const CetakInvoicePage = () => {
   const [jamBayar, setJamBayar] = useState("");
   const [data, setData] = useState<itemData[]>([]);
 
-  //   // STATE BARU: Penanda bahwa data sudah valid dan siap dicetak
-  //   const [isReadyToPrint, setIsReadyToPrint] = useState(false);
-
-  // useEffect (1): Mengambil dan memproses data dari URL
   useEffect(() => {
-    // Logika loading data invoice
     if (invoiceParam) {
       try {
         fetch(
@@ -59,12 +54,9 @@ const CetakInvoicePage = () => {
         console.error("Gagal memproses data invoice:", error);
       }
     }
-  }, [invoiceParam]); // Hanya bergantung pada invoiceParam (URL)
+  }, [invoiceParam]);
 
-  // useEffect (2): Memanggil window.print() hanya jika SEMUA data selesai dimuat
   useEffect(() => {
-    // Cek: Apakah data invoice sudah dimuat?
-    // Cek: Apakah data produk sudah dimuat? (Cek minimal produk.length > 0 jika array)
     if (
       data.length > 0 &&
       tanggal &&
@@ -74,10 +66,6 @@ const CetakInvoicePage = () => {
       alamatCustomer &&
       kontakCustomer
     ) {
-      // Setelah SEMUA data ada, set flag menjadi true.
-      // NOTE: Anda bisa menggunakan setIsReadyToPrint(true) di sini
-      // Tapi jika Anda menggunakan ini sebagai flag print, kita bisa panggil langsung.
-
       const timer = setTimeout(() => {
         window.print();
       }, 300);
@@ -92,9 +80,8 @@ const CetakInvoicePage = () => {
     namaCustomer,
     alamatCustomer,
     kontakCustomer,
-  ]); // Dependensi: invoiceData dan produk
+  ]);
 
-  // Tampilkan loading saat belum siap
   if (
     data.length === 0 ||
     !tanggal ||
@@ -107,45 +94,27 @@ const CetakInvoicePage = () => {
     return <div>Memuat data atau data tidak valid...</div>;
   }
 
-  // function createdAtToJam(value: string) {
-  //   const jam = value.substring(11, 13);
-  //   return jam;
-  // }
-
-  //   format rupiah
   function formatRupiah(value: string | number) {
     const numberString = value.toString().replace(/\D/g, "");
     return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
-  // Tampilkan konten jika sudah siap
   return (
     <>
       <style jsx global>
         {`
           @media print {
             @page {
-              /* Mengatur ukuran kertas kustom. Lebar 75mm, Tinggi auto (kertas gulungan)*/
               size: auto;
-
-              /* Mengatur orientasi kertas menjadi potrait */
               orientation: portrait;
-
-              // Mengatur tinggi agar sesuai dengan konten
               height: auto;
-
-              /* Mengatur margin cetak menjadi sangat kecil atau nol */
               margin: 0;
               padding: 0;
             }
-
-            /*Terapkan margin nol ke body dan elemen utama lainnya */
             body {
               margin: 0 !important;
               padding: 0 !important;
             }
-
-            /* Pastikan elemen cetak tidak meluber */
             .invoice-container {
               width: 75mm;
               height: auto;
@@ -221,6 +190,15 @@ const CetakInvoicePage = () => {
         </div>
       </section>
     </>
+  );
+};
+
+// Fungsi Page utama membungkus dengan Suspense
+const CetakInvoicePage = () => {
+  return (
+    <Suspense fallback={<div>Memuat data atau data tidak valid...</div>}>
+      <InvoiceContent />
+    </Suspense>
   );
 };
 

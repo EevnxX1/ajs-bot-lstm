@@ -6,19 +6,12 @@ import Input from "@/components/form/input/InputField";
 import Link from "next/link";
 import Button from "@/components/ui/button/Button";
 import { ChevronLeftIcon } from "@/icons";
-import Select from "@/components/form/Select";
 import SearchableSelect from "@/components/form/SearchableSelect";
 import Switch from "@/components/form/switch/Switch";
 
 const handleSwitchChange = (checked: boolean) => {
   console.log("Switch is now:", checked ? "ON" : "OFF");
 };
-
-const options = [
-  { value: "PCS", label: "PCS" },
-  { value: "UNIT", label: "UNIT" },
-  { value: "RIM", label: "RIM" },
-];
 const options2 = [
   { value: "00001", label: "SUPPORTER" },
   { value: "00002", label: "AKSESORIS TENIS" },
