@@ -226,6 +226,7 @@ class PembelianSupplierController extends Controller
 
             return [
                 'nama_produk' => $item->produk->nama_produk,
+                'satuan' => $item->produk->satuan,
                 'qty' => $item->qty,
                 'harga' => $harga,
                 'subtotal' => $subtotal,

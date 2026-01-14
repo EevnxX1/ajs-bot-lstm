@@ -7,6 +7,7 @@ import React, { useEffect, useState, Suspense } from "react";
 interface itemData {
   nama_produk: string;
   qty: number;
+  satuan: string;
   harga: number;
   subtotal: number;
 }
@@ -116,9 +117,9 @@ const InvoiceContent = () => {
               padding: 0 !important;
             }
             .invoice-container {
-              width: 75mm;
+              width: 70mm;
               height: auto;
-              max-width: 75mm;
+              max-width: 70mm;
             }
           }
         `}
@@ -132,7 +133,7 @@ const InvoiceContent = () => {
             Jl. Petratean, No.02, Kec. Pekalipan, <br /> Kota Cirebon, Jawa
             Barat 45117
           </p>
-          <p className="text-[10px]">Telp: 0857-2304-1623</p>
+          <p className="text-[10px]">Telp: 0812-1262-2739</p>
           <p className="text-[10px]">{kodePembelian}</p>
         </div>
         <div className="flex flex-col gap-y-1 border-b border-dashed border-black py-1 text-[10px]">
@@ -159,20 +160,22 @@ const InvoiceContent = () => {
             <p>{kontakSupplier}</p>
           </div>
         </div>
-        <div className="flex flex-col gap-y-2 border-b border-dashed border-black py-1 text-[10px]">
+        <div className="flex flex-col gap-y-1 border-b border-dashed border-black py-1 text-[10px]">
           {data.map((item, index) => (
-            <div key={index} className="flex justify-between">
-              <div className="w-[40%]">
-                <h1>
-                  {index + 1}. {item.nama_produk}
-                </h1>
-                <p className="uppercase">
-                  {item.qty} PCS X {formatRupiah(item.harga)}
-                </p>
+            <div key={index} className="flex flex-col items-center">
+              <div className="flex w-full items-center">
+                <span className="w-[20px]">{index + 1}.</span>{" "}
+                <span>{item.nama_produk}</span>
               </div>
-              <div className="flex flex-col items-end gap-x-5">
-                <h1>Total Harga</h1>
-                <p>Rp. {formatRupiah(item.subtotal)}</p>
+              <div className="flex w-full items-center gap-x-2">
+                <span className="w-[13px]"></span>
+                <span>
+                  {item.qty} {item.satuan}
+                </span>
+                <span>X</span>
+                <span>Rp. {formatRupiah(item.harga)}</span>
+                <span>=</span>
+                <span>Rp. {formatRupiah(item.subtotal)}</span>
               </div>
             </div>
           ))}
