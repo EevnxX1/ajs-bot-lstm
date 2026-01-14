@@ -23,14 +23,14 @@ export default function SignInForm() {
         render: "Login successful",
         type: "success",
         isLoading: false,
-        autoClose: 3000,
+        autoClose: 2000,
       });
     } catch {
       toast.update(toastId, {
         render: "Username & Password Salah",
         type: "error",
         isLoading: false,
-        autoClose: 3000,
+        autoClose: 2000,
       }); // Set error jika gagal
     }
   };

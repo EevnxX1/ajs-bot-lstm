@@ -100,7 +100,14 @@ const handleDetail = (order: Order) => {
           return data.map(
             (item: {
               id: number;
+              kode_pembelian: string;
+              kode_customer: string;
               tanggal: string;
+              via: string;
+              bank: string;
+              nomor_rekening: string;
+              nomor_giro: string;
+              giro_tempo: string;
               jumlah_bayar: number;
               kode_pembayaran: string;
             }) => (
@@ -111,13 +118,57 @@ const handleDetail = (order: Order) => {
                 <div className="mb-5 flex border-b border-b-gray-600 py-4">
                   <h1 className="text-2xl">{item.kode_pembayaran}</h1>
                 </div>
-                <div className="mb-3 flex w-full items-center justify-between">
+                <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
                   <h2>Tanggal Pembayaran</h2>
                   <p>{item.tanggal}</p>
                 </div>
-                <div className="mb-3 flex w-full items-center justify-between">
+                <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
+                  <h2>Via Pembayaran</h2>
+                  <p>{item.via}</p>
+                </div>
+                {item.via === "Transfer" ? (
+                  <div className="flex flex-col gap-y-1">
+                    <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
+                      <h2>Bank</h2>
+                      <p>{item.bank}</p>
+                    </div>
+                    <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
+                      <h2>Nomor Rekening</h2>
+                      <p>{item.nomor_rekening}</p>
+                    </div>
+                  </div>
+                ) : null}
+                {item.via === "Giro" ? (
+                  <div className="flex flex-col gap-y-1">
+                    <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
+                      <h2>Nomor Giro</h2>
+                      <p>{item.nomor_giro}</p>
+                    </div>
+                    <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
+                      <h2>Giro Tempo</h2>
+                      <p>{item.giro_tempo}</p>
+                    </div>
+                  </div>
+                ) : null}
+                <div className="mb-3 flex w-full items-center justify-between max-[430px]:flex-col max-[430px]:items-start">
                   <h2>Jumlah Pembayaran</h2>
                   <p>Rp. {formatRupiah(String(item.jumlah_bayar))}</p>
+                </div>
+                <div className="mt-5 flex gap-x-2 border-t border-t-gray-600 py-4">
+                  <Button
+                    size="sm"
+                    className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+                    onClick={() => handleEditPembayaran(item)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="bg-brand-500 shadow-theme-xs hover:bg-brand-600 disabled:bg-brand-300 grow text-white"
+                    onClick={() => handleDeletePembayaran(item)}
+                  >
+                    Hapus
+                  </Button>
                 </div>
               </section>
             ),
@@ -129,6 +180,62 @@ const handleDetail = (order: Order) => {
   });
 };
 // modal detail barang yang di beli ke supplier
+
+const handleDeletePembayaran = async (item: {
+  kode_pembayaran: string;
+  jumlah_bayar: number;
+}) => {
+  function formatRupiah(value: string | number) {
+    const numberString = value.toString().replace(/\D/g, "");
+    return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+  Swal.fire({
+    title: `apakah anda yakin ingin menghapus pembayaran hutang dengan nominal ${formatRupiah(item.jumlah_bayar)}?`,
+    text: "Data yang dihapus tidak dapat dikembalikan!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Ya, hapus!",
+    cancelButtonText: "Batal",
+  }).then((result) => {
+    if (result.isConfirmed) {
+      const token = localStorage.getItem("token");
+      fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/pembayaran-hutang-customer/${item.kode_pembayaran}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+        .then((response) => {
+          if (response.status === 200 || response.status === 201) {
+            Swal.fire("Dihapus!", "Data berhasil dihapus.", "success");
+            // tunggu modal selesai
+            setTimeout(() => {
+              window.location.reload();
+            }, 1000);
+          } else {
+            Swal.fire(
+              "Gagal!",
+              "Terjadi kesalahan saat menghapus data.",
+              "error",
+            );
+          }
+        })
+        .catch((error) => {
+          console.error("Error deleting data:", error);
+          Swal.fire(
+            "Gagal!",
+            "Terjadi kesalahan saat menghapus data.",
+            "error",
+          );
+        });
+    }
+  });
+};
 
 // handleCreate
 const handleBayar = async (order: Order) => {
@@ -422,6 +529,309 @@ const handleBayar = async (order: Order) => {
     Swal.fire({
       icon: "success",
       title: "Pembayaran Hutang Customer Berhasil Dilakukan",
+      background: "#23272a",
+      color: "#fff",
+      timer: 2000,
+      showConfirmButton: false,
+    });
+    // Refresh halaman setelah create (setelah 2 detik)
+    setTimeout(() => {
+      window.location.reload();
+    }, 2000);
+  }
+};
+// handleCreate
+// handleCreate
+const handleEditPembayaran = async (data: {
+  id: number;
+  kode_pembayaran: string;
+  kode_customer: string;
+  tanggal: string;
+  kode_pembelian: string;
+  via: string;
+  bank: string;
+  nomor_rekening: string;
+  nomor_giro: string;
+  giro_tempo: string;
+  jumlah_bayar: number;
+}) => {
+  // Ambil token autentikasi dari localStorage
+  const token = localStorage.getItem("token") || "";
+
+  // Promise untuk menunggu hasil dari modal create (apakah user klik Create/Batal)
+  let resolvePromise: (value: boolean) => void;
+  const modalPromise = new Promise<boolean>((resolve) => {
+    resolvePromise = resolve;
+  });
+
+  // Komponen form create yang akan ditampilkan di dalam modal SweetAlert2
+  function CreateForm() {
+    // State lokal untuk setiap input di modal
+    const [tanggal, setTanggal] = useState(data.tanggal);
+    const [via, setVia] = useState(data.via);
+    const [jumlahBayar, setJumlahBayar] = useState(data.jumlah_bayar);
+    const [bank, setBank] = useState(data.bank);
+    const [nomorRekening, setNomorRekening] = useState(data.nomor_rekening);
+    const [nomorGiro, setNomorGiro] = useState(data.nomor_giro);
+    const [giroTempo, setGiroTempo] = useState(data.giro_tempo);
+    const [namaCustomer, setNamaCustomer] = useState("");
+    const kodePembelian = data.kode_pembelian;
+    // ... tambahkan field lainnya
+
+    const options = [
+      { value: "Transfer", label: "Transfer" },
+      { value: "Giro", label: "Giro" },
+      { value: "Tunai", label: "Tunai" },
+      { value: "Retur", label: "Retur" },
+      { value: "Pajak", label: "Pajak" },
+      { value: "Disc", label: "Disc" },
+    ];
+
+    // jika user milih via tunai, retur, pajak, disc, maka kosongkan field bank, nomor rekening, nomor giro, dan giro tempo
+    useEffect(() => {
+      const viaLower = via ? via.toLowerCase() : "";
+      if (viaLower !== "transfer" && viaLower !== "giro") {
+        setBank("");
+        setNomorRekening("");
+        setNomorGiro("");
+        setGiroTempo("");
+      }
+    }, [via]);
+
+    // Format Rupiah pada saat penginputan
+
+    function formatRupiah(value: string | number) {
+      const numberString = value.toString().replace(/\D/g, "");
+      return numberString.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // atur tanggal untuk sekarang
+    useEffect(() => {
+      const today = new Date();
+      const formattedDate = today.toISOString().split("T")[0];
+      setTanggal(formattedDate);
+    }, []);
+
+    // fetch data pembayaran hutang customer
+    useEffect(() => {
+      const token = localStorage.getItem("token");
+      fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/customer/getkode/${data.kode_customer}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      )
+        .then((res) => res.json())
+        .then((data: { nama_customer: string }) => {
+          setNamaCustomer(data.nama_customer);
+          console.log("datacustomer:", data);
+        })
+        .catch((err) => console.error(err));
+    }, []);
+
+    console.log("data:", data.kode_customer);
+
+    // Return JSX form create yang akan muncul di modal
+    return (
+      <div>
+        <div className="mb-5 flex flex-col gap-y-1 text-left">
+          <label>Tanggal</label>
+          <DatePicker
+            id="tanggal"
+            placeholder="Pilih Tanggal"
+            defaultDate={tanggal}
+            onChange={(dates, currentDateString) => {
+              // Handle your logic
+              console.log({ dates, currentDateString });
+              setTanggal(currentDateString);
+            }}
+            className="text-white"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Nama Customer</label>
+          <Input value={namaCustomer} className="mt-1 text-white" disabled />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Kode Pembelian</label>
+          <Input value={kodePembelian} className="mt-1 text-white" disabled />
+        </div>
+        <div className="mb-5 flex flex-col gap-y-1 text-left">
+          <label>Pembayaran Via</label>
+          <Select
+            options={options}
+            placeholder={`Pilihan Saat ini (${via})`}
+            onChange={(e) => {
+              setVia(e);
+            }}
+            className="text-white"
+          />
+        </div>
+        <div
+          className={clsx("mb-5 text-left", {
+            block: via === "Transfer",
+            hidden: via !== "Transfer",
+          })}
+        >
+          <label>Bank</label>
+          <Input
+            value={bank}
+            onChange={(e) => setBank(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukan Nama Bank"
+          />
+        </div>
+        <div
+          className={clsx("mb-5 text-left", {
+            block: via === "Transfer",
+            hidden: via !== "Transfer",
+          })}
+        >
+          <label>Nomor Rekening</label>
+          <Input
+            value={nomorRekening}
+            onChange={(e) => setNomorRekening(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukan Nomor Rekening"
+          />
+        </div>
+        <div
+          className={clsx("mb-5 text-left", {
+            block: via === "Giro",
+            hidden: via !== "Giro",
+          })}
+        >
+          <label>Nomor Giro</label>
+          <Input
+            value={nomorGiro}
+            onChange={(e) => setNomorGiro(e.target.value)}
+            className="mt-1 text-white"
+            placeholder="Masukan Nomor Giro"
+          />
+        </div>
+        <div
+          className={clsx("mb-5 flex-col gap-y-1 text-left", {
+            flex: via === "Giro",
+            hidden: via !== "Giro",
+          })}
+        >
+          <label>Giro Tempo</label>
+          <DatePicker
+            id="giroTempo"
+            placeholder="Pilih Tanggal Giro Tempo"
+            defaultDate={giroTempo}
+            onChange={(dates, currentDateString) => {
+              // Handle your logic
+              console.log({ dates, currentDateString });
+              setGiroTempo(currentDateString);
+            }}
+            className="text-white"
+          />
+        </div>
+        <div className="mb-5 text-left">
+          <label>Jumlah Bayar</label>
+          <Input
+            value={formatRupiah(jumlahBayar)}
+            onChange={(e) =>
+              setJumlahBayar(Number(e.target.value.replace(/\D/g, "")))
+            }
+            className="mt-1 text-white"
+            placeholder="Masukkan Nominal Pembayaran"
+          />
+        </div>
+        {/* ... tambahkan field lainnya */}
+        {/* Tombol Create dan Batal */}
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={async () => {
+              // Validasi: semua field wajib diisi
+              if (!tanggal || !via || !jumlahBayar) {
+                Swal.showValidationMessage("Semua field wajib diisi!");
+                return;
+              }
+              // console.log("kode_customer", order.customer.kode_customer);
+              // console.log("tanggal", tanggal);
+              // console.log("kode_pembelian", order.kode_pembelian);
+              // console.log("via_pembayaran", via);
+              // console.log("jumlah_bayar", jumlahBayar);
+              // console.log("bank", bank);
+              // console.log("nomor_rekening", nomorRekening);
+              // console.log("nomor_giro", nomorGiro);
+              // console.log("giro_tempo", giroTempo);
+              // Kirim create ke API
+              const res = await fetch(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/pembayaran-hutang-customer/${data.kode_pembayaran}`,
+                {
+                  method: "PUT",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                  },
+                  body: JSON.stringify({
+                    kode_customer: data.kode_customer,
+                    tanggal: tanggal,
+                    kode_pembelian: data,
+                    kodePembelian,
+                    via: via,
+                    jumlah_bayar: jumlahBayar,
+                    bank: bank,
+                    nomor_rekening: nomorRekening,
+                    nomor_giro: nomorGiro,
+                    giro_tempo: giroTempo,
+                    // ... tambahkan field lainnya
+                  }),
+                },
+              );
+              // Jika create berhasil, resolve promise dan tutup modal
+              if (res.ok) {
+                resolvePromise(true);
+                Swal.close();
+              } else {
+                Swal.showValidationMessage("Gagal Mengubah Pembayaran");
+              }
+            }}
+          >
+            Bayar Hutang
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              // Jika batal, resolve promise dengan false dan tutup modal
+              resolvePromise(false);
+              Swal.close();
+            }}
+          >
+            Batal
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Tampilkan modal SweetAlert2 dengan form create di dalamnya
+  await MySwal.fire({
+    title: "Edit Pembayaran Hutang Customer",
+    html: <CreateForm />,
+    showConfirmButton: false,
+    showCancelButton: false,
+    background: "#23272a",
+    color: "#fff",
+    didOpen: () => {},
+    willClose: () => {},
+  });
+
+  // Tunggu hasil dari modal (apakah user klik Create atau Batal)
+  const result = await modalPromise;
+  if (result) {
+    // Jika create sukses, tampilkan notifikasi sukses
+    Swal.fire({
+      icon: "success",
+      title: "Pembayaran Hutang Customer Berhasil Diubah",
       background: "#23272a",
       color: "#fff",
       timer: 2000,

@@ -21,7 +21,7 @@ class PembelianTunaiController extends Controller
         $data = PembelianTunai::with('items.produk')->orderByDesc('tanggal')->latest()->first();
 
         $items = $data->items->map(function ($item) {
-            $harga = $item->produk->harga_customer ?? 0;
+            $harga = $item->harga ?? 0;
             $diskon = $item->diskon ?? 0;
             $subtotal = ($harga - $diskon) * $item->qty;
 
@@ -62,6 +62,7 @@ class PembelianTunaiController extends Controller
             'total_bayar' => 'required',
             'items' => 'required|array|min:1',
             'items.*.kode_produk' => 'required|exists:produk,kode_produk',
+            'items.*.harga' => 'required|integer|min:0',
             'items.*.qty' => 'required|integer|min:1',
             'items.*.diskon' => 'nullable|integer|min:0',
         ]);
@@ -85,7 +86,8 @@ class PembelianTunaiController extends Controller
                 ], 400);
             }
 
-            $harga = $produk->harga_customer ?? 0;
+            // $harga = $produk->harga_customer ?? 0;
+            $harga = $item['harga'] ?? 0;
             $diskon = $item['diskon'] ?? 0;
             // $persentaseDiskon = $diskon / 100;
             $withDiskon = $harga - $diskon;
@@ -117,6 +119,7 @@ class PembelianTunaiController extends Controller
                     'kode_pembelian_content' => $kodeContent,
                     'kode_pembelian' => $kodePembelian,
                     'kode_produk' => $item['kode_produk'],
+                    'harga' => $item['harga'] ?? 0,
                     'qty' => $item['qty'],
                     'diskon' => $item['diskon'] ?? 0,
                 ]);
@@ -154,6 +157,7 @@ class PembelianTunaiController extends Controller
             'total_bayar' => 'required',
             'items' => 'required|array|min:1',
             'items.*.kode_produk' => 'required|exists:produk,kode_produk',
+            'items.*.harga' => 'required|integer|min:0',
             'items.*.qty' => 'required|integer|min:1',
             'items.*.diskon' => 'nullable|integer|min:0',
         ]);
@@ -184,7 +188,7 @@ class PembelianTunaiController extends Controller
                 ], 400);
             }
 
-            $harga = $produk->harga_customer ?? 0;
+            $harga = $item['harga'] ?? 0;
             $diskon = $item['diskon'] ?? 0;
             $withDiskon = $harga - $diskon;
             $subtotal = $withDiskon * $item['qty'];
@@ -219,6 +223,7 @@ class PembelianTunaiController extends Controller
                     'kode_pembelian_content' => $finalContentCode,
                     'kode_pembelian' => $code,
                     'kode_produk' => $item['kode_produk'],
+                    'harga' => $item['harga'] ?? 0,
                     'qty' => $item['qty'],
                     'diskon' => $item['diskon'] ?? 0,
                 ]);
@@ -298,7 +303,7 @@ class PembelianTunaiController extends Controller
         }
 
         $items = $data->items->map(function ($item) {
-            $harga = $item->produk->harga_customer ?? 0;
+            $harga = $item->harga ?? 0;
             $diskon = $item->diskon ?? 0;
             $subtotal = ($harga - $diskon) * $item->qty;
 

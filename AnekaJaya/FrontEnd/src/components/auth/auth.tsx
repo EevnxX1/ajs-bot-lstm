@@ -111,7 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(data.token); // Simpan token di state
       localStorage.setItem("token", data.token); // Simpan token di localStorage
       localStorage.setItem("role", data.user.role);
-      router.push("/"); // Arahkan ke halaman utama
+      // delay dulu sebelum redirect
+      setTimeout(() => {
+        router.push("/"); // Arahkan ke halaman utama
+      }, 1200);
     } else {
       throw new Error(data.message || "Login failed"); // Lempar error jika gagal
     }

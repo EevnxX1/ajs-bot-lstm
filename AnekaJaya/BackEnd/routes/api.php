@@ -57,6 +57,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // supplier
     Route::get('/supplier', [SupplierController::class, 'index']);
     Route::get('/supplier/{kode}', [SupplierController::class, 'show']);
+    Route::get('/supplier/getkode/{kode}', [SupplierController::class, 'showByKode']);
     Route::post('/supplier', [SupplierController::class, 'store']);
     Route::put('/supplier/{kode}', [SupplierController::class, 'update']);
     Route::delete('/supplier/{kode}', [SupplierController::class, 'destroy']);
@@ -74,6 +75,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembayaran-hutang', [PembayaranHutangSupplierController::class, 'index']);
     Route::get('/pembayaran-hutang/{kode}', [PembayaranHutangSupplierController::class, 'show']);
     Route::post('/pembayaran-hutang', [PembayaranHutangSupplierController::class, 'store']);
+    Route::get('/pembayaran-hutang/{kode}', [PembayaranHutangSupplierController::class, 'edit']);
+    Route::put('/pembayaran-hutang/{kode}', [PembayaranHutangSupplierController::class, 'update']);
+    Route::delete('/pembayaran-hutang/{kode}', [PembayaranHutangSupplierController::class, 'destroy']);
 
     //pengeluaran
     Route::get('/pengeluaran', [PengeluaranController::class, 'index']);
@@ -84,6 +88,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // customer
     Route::get('/customer', [CustomerController::class, 'index']);
     Route::get('/customer/{kode}', [CustomerController::class, 'show']);
+    Route::get('/customer/getkode/{kode}', [CustomerController::class, 'getByKode']);
     Route::post('/customer', [CustomerController::class, 'store']);
     Route::put('/customer/{kode}', [CustomerController::class, 'update']);
     Route::delete('/customer/{kode}', [CustomerController::class, 'destroy']);
@@ -101,6 +106,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembayaran-hutang-customer', [PembayaranHutangCustomerController::class, 'index']);
     Route::get('/pembayaran-hutang-customer/{kode}', [PembayaranHutangCustomerController::class, 'show']);
     Route::post('/pembayaran-hutang-customer', [PembayaranHutangCustomerController::class, 'store']);
+    Route::get('/pembayaran-hutang-customer/{kode}', [PembayaranHutangCustomerController::class, 'edit']);
+    Route::put('/pembayaran-hutang-customer/{kode}', [PembayaranHutangCustomerController::class, 'update']);
+    Route::delete('/pembayaran-hutang-customer/{kode}', [PembayaranHutangCustomerController::class, 'destroy']);
 
     // pembelian tunai
     Route::get('/pembelian-tunai', [PembelianTunaiController::class, 'index']);

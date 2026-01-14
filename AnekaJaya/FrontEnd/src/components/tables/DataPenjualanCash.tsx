@@ -21,6 +21,7 @@ const MySwal = withReactContent(Swal);
 
 interface PembelianTunai {
   kode_produk: string;
+  harga: number;
   qty: number;
   diskon: number;
 }
@@ -157,6 +158,7 @@ export default function DataPenjualanCash() {
         if (kodeProduk && qty && diskon && harga && total) {
           const newItem: PembelianTunai = {
             kode_produk: kodeProduk,
+            harga: parseInt(harga),
             qty: parseInt(qty),
             diskon: parseInt(diskon),
           };
@@ -210,8 +212,8 @@ export default function DataPenjualanCash() {
             <label>Harga Barang</label>
             <Input
               value={formatRupiah(harga)}
+              onChange={(e) => setHarga(e.target.value.replace(/\D/g, ""))}
               className="mt-1 text-white"
-              disabled
             />
           </div>
           <div className="mb-5 text-left">
@@ -398,12 +400,7 @@ export default function DataPenjualanCash() {
   //   tangkap total harga dari beberapa data yang sudah masuk
   useEffect(() => {
     const totalHarga = dataPembelian.items.reduce(
-      (total, items) =>
-        total +
-        items.qty *
-          ((produk.find((item) => item.kode_produk === items.kode_produk)
-            ?.harga_customer as number) -
-            items.diskon),
+      (total, items) => total + items.qty * (items.harga - items.diskon),
       0,
     );
     setTotalHarga(totalHarga);
@@ -583,15 +580,7 @@ export default function DataPenjualanCash() {
                           }
                         </TableCell>
                         <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                          Rp.{" "}
-                          {formatRupiah(
-                            String(
-                              produk.find(
-                                (item) =>
-                                  item.kode_produk === order.kode_produk,
-                              )?.harga_customer as number,
-                            ),
-                          )}
+                          Rp. {formatRupiah(String(order.harga))}
                         </TableCell>
                         <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
                           {order.qty}
@@ -604,12 +593,7 @@ export default function DataPenjualanCash() {
                           {formatRupiah(
                             String(
                               //   disini jumlahkan total harga dari seluruh data
-                              order.qty *
-                                ((produk.find(
-                                  (item) =>
-                                    item.kode_produk === order.kode_produk,
-                                )?.harga_customer as number) -
-                                  order.diskon),
+                              order.qty * (order.harga - order.diskon),
                             ),
                           )}
                         </TableCell>

@@ -22,6 +22,16 @@ class CustomerController extends Controller
 
         return response()->json($customer);
     }
+    public function getByKode($kode)
+    {
+        $customer = Customer::where('kode_customer', $kode)->first();
+
+        if (! $customer) {
+            return response()->json(['message' => 'Customer tidak ditemukan'], 404);
+        }
+
+        return response()->json($customer);
+    }
 
     public function store(Request $request)
     {

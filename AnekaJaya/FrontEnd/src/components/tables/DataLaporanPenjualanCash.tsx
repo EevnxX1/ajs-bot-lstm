@@ -30,6 +30,7 @@ interface Order {
   items: {
     id: number;
     kode_produk: string;
+    harga: number;
     qty: number;
     diskon: number;
     produk: {
@@ -73,6 +74,10 @@ const handleProduk = (order: Order) => {
             <div className="mb-3 flex w-full items-center justify-between">
               <h2>Nama Produk</h2>
               <p>{item.produk.nama_produk}</p>
+            </div>
+            <div className="mb-3 flex w-full items-center justify-between">
+              <h2>Harga</h2>
+              <p>Rp. {formatRupiah(item.harga)}</p>
             </div>
             <div className="mb-3 flex w-full items-center justify-between">
               <h2>Diskon</h2>
@@ -411,7 +416,7 @@ export default function DataLaporanPenjualanCash() {
           kode_produk: item.kode_produk,
           qty: item.qty,
           diskon: item.diskon || 0,
-          harga_satuan: item.produk.harga_customer || 0, // Harga asli produk
+          harga_satuan: item.harga || 0, // Harga asli produk
         })),
       });
       const [bayar, setBayar] = useState(Number(order.total_bayar) || 0);
@@ -470,6 +475,7 @@ export default function DataLaporanPenjualanCash() {
               tanggal: dataPembelian.tanggal,
               items: dataPembelian.items.map((item) => ({
                 kode_produk: item.kode_produk,
+                harga: item.harga_satuan,
                 qty: item.qty,
                 diskon: item.diskon,
               })),
@@ -578,9 +584,16 @@ export default function DataLaporanPenjualanCash() {
                         Harga Satuan
                       </label>
                       <input
-                        disabled
                         value={formatRupiah(item.harga_satuan)}
+                        type="text"
                         className="w-full rounded bg-gray-700 p-2 text-xs"
+                        onChange={(e) =>
+                          handleItemChange(
+                            index,
+                            "harga_satuan",
+                            parseInt(e.target.value.replace(/\D/g, "")) || 0,
+                          )
+                        }
                       />
                     </div>
 

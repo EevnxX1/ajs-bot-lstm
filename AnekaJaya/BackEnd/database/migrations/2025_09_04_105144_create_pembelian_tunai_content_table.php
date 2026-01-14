@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('kode_pembelian_content')->unique();
             $table->string('kode_pembelian');
             $table->string('kode_produk');
+            $table->integer('harga');
             $table->integer('qty');
             $table->integer('diskon')->nullable();
             $table->softDeletes();

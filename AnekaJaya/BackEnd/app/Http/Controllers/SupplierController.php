@@ -23,6 +23,17 @@ class SupplierController extends Controller
         return response()->json($supplier);
     }
 
+    public function showByKode($kode)
+    {
+        $supplier = Supplier::where('kode_supplier', $kode)->first();
+
+        if (! $supplier) {
+            return response()->json(['message' => 'Supplier tidak ditemukan'], 404);
+        }
+
+        return response()->json($supplier);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
