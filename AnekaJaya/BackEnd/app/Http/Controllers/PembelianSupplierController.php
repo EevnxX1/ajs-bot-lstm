@@ -221,10 +221,11 @@ class PembelianSupplierController extends Controller
         }
 
         $items = $data->items->map(function ($item) {
-            $harga = $item->produk->harga_supplier ?? 0;
+            $harga = $item->produk->harga_suplier ?? 0;
             $subtotal = $harga * $item->qty;
 
             return [
+                'kode_produk' => $item->produk->kode_produk,
                 'nama_produk' => $item->produk->nama_produk,
                 'satuan' => $item->produk->satuan,
                 'qty' => $item->qty,

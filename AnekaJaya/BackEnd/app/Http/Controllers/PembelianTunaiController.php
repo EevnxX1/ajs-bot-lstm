@@ -308,6 +308,7 @@ class PembelianTunaiController extends Controller
             $subtotal = ($harga - $diskon) * $item->qty;
 
             return [
+                'kode_produk' => $item->produk->kode_produk,
                 'nama_produk' => $item->produk->nama_produk,
                 'satuan' => $item->produk->satuan,
                 'qty' => $item->qty,

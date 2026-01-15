@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import React, { useEffect, useState, Suspense } from "react";
 
 interface itemData {
+  kode_produk: string;
   nama_produk: string;
   satuan: string;
   qty: number;
@@ -131,7 +132,9 @@ const InvoiceContent = () => {
             <div key={index} className="flex flex-col items-center">
               <div className="flex w-full items-center">
                 <span className="w-[20px]">{index + 1}.</span>{" "}
-                <span>{item.nama_produk}</span>
+                <span>
+                  {item.nama_produk}({item.kode_produk})
+                </span>
               </div>
               <div className="flex w-full items-center gap-x-2">
                 <span className="w-[13px]"></span>

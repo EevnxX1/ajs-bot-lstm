@@ -251,6 +251,7 @@ class PembelianKreditController extends Controller
             $subtotal = $harga * $item->qty;
 
             return [
+                'kode_produk' => $item->produk->kode_produk,
                 'nama_produk' => $item->produk->nama_produk,
                 'satuan' => $item->produk->satuan,
                 'qty' => $item->qty,

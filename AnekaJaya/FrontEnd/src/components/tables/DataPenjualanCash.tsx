@@ -87,6 +87,7 @@ export default function DataPenjualanCash() {
       const [diskon, setDiskon] = useState("0");
       const [harga, setHarga] = useState("0");
       const [total, setTotal] = useState("0");
+      const [stok, setStok] = useState(0);
       const token = localStorage.getItem("token");
 
       // Fungsi Fetch option list barang dari API
@@ -132,6 +133,7 @@ export default function DataPenjualanCash() {
               );
               if (selectedData) {
                 setHarga(selectedData.harga_customer.toString());
+                setStok(selectedData.stok);
               }
             });
         }
@@ -188,6 +190,10 @@ export default function DataPenjualanCash() {
               placeholder="Pilih Barang"
               classDropdown="dark:bg-gray-900 bg-gray-950"
             />
+          </div>
+          <div className="mb-5 text-left">
+            <label>Sisa Stok</label>
+            <Input value={stok} className="mt-1 text-white" disabled />
           </div>
           <div className="mb-5 text-left">
             <label>Jumlah</label>
