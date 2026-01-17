@@ -108,7 +108,7 @@ export default function DataPembelianKredit({
             const options = data.map(
               (item: { kode_produk: string; nama_produk: string }) => ({
                 value: item.kode_produk,
-                label: item.nama_produk,
+                label: `${item.kode_produk} - ${item.nama_produk}`,
               }),
             );
             setOptions(options);
