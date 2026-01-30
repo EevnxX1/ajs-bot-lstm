@@ -731,6 +731,9 @@ export default function DataStok() {
     { kode_kategori: string; nama_kategori: string }[]
   >([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalStok, setTotalStok] = useState(0);
+  const [totalProduk, setTotalProduk] = useState(0);
+  const [totalHarga, setTotalHarga] = useState(0);
   const itemsPerPage = 10;
   const MaxVisiblePages = 5; // Batas maksimal tombol yang ingin ditampilkan (misalnya 5)
 
@@ -919,9 +922,25 @@ export default function DataStok() {
   };
   // Membuat fungsi export data
 
+  // tangkap total seluruh stok, item produk, total seluruh harga sum(total_harga=harga_suplier * stok)
+  useEffect(() => {
+    const totalStok = data.reduce(
+      (total, item) => total + Number(item.stok),
+      0,
+    );
+    const totalHarga = data.reduce(
+      (total, item) => total + Number(item.harga_suplier) * Number(item.stok),
+      0,
+    );
+    const totalProduk = data.length;
+    setTotalStok(totalStok);
+    setTotalHarga(totalHarga);
+    setTotalProduk(totalProduk);
+  }, [data]);
+
   return (
     <div className="flex flex-col">
-      <div className="mb-5 flex justify-between max-[504px]:flex-col max-[504px]:gap-y-3">
+      <div className="mb-5 flex justify-between gap-x-1 max-[768px]:flex-col max-[768px]:gap-y-3">
         <form onSubmit={handleSearch}>
           <div className="flex gap-x-2">
             <Input
@@ -935,14 +954,26 @@ export default function DataStok() {
             </Button>
           </div>
         </form>
-        <div className="flex gap-x-3 max-[504px]:flex-col max-[504px]:gap-y-3">
-          <Button size="sm" onClick={exportToExcel}>
+        <div className="flex gap-x-1 max-[504px]:flex-col max-[504px]:gap-y-3">
+          <Button
+            size="sm"
+            className="max-[768px]:w-fit max-[504px]:w-full"
+            onClick={exportToExcel}
+          >
             Export Excel
           </Button>
-          <Button size="sm" onClick={handleKoreksi}>
+          <Button
+            size="sm"
+            className="max-[768px]:w-fit max-[504px]:w-full"
+            onClick={handleKoreksi}
+          >
             Koreksi Stok
           </Button>
-          <Button size="sm" onClick={handleCreate}>
+          <Button
+            size="sm"
+            className="max-[768px]:w-fit max-[504px]:w-full"
+            onClick={handleCreate}
+          >
             Tambah Stok
           </Button>
           <Link href={"/stok/AddJenis"}>
@@ -1003,6 +1034,12 @@ export default function DataStok() {
                   </TableCell>
                   <TableCell
                     isHeader
+                    className="text-theme-xs px-5 py-3 text-start font-medium text-black dark:text-gray-400"
+                  >
+                    Total Hrg Beli
+                  </TableCell>
+                  <TableCell
+                    isHeader
                     className="text-theme-xs px-9 py-3 text-start font-medium text-black dark:text-gray-400"
                   >
                     Action
@@ -1012,117 +1049,148 @@ export default function DataStok() {
 
               {/* Table Body */}
               <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                {currentItems.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {order.kode_produk}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {order.nama_produk}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {getNamaKategori(order.kode_kategori)}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {order.satuan}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      {order.stok}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      Rp. {formatRupiah(order.harga_suplier)}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      Rp. {formatRupiah(order.harga_customer)}
-                    </TableCell>
-                    <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
-                      <div className="ml-3 flex">
-                        <button onClick={() => handleEdit(order)} className="">
-                          <PencilIcon />
-                        </button>
-                        <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
-                        <button
-                          className={"cursor-pointer text-red-800"}
-                          onClick={() => {
-                            Swal.fire({
-                              title: `Apakah Anda yakin Ingin Menghapus ${order.nama_produk}?`,
-                              text: "Data yang dihapus tidak dapat dikembalikan!",
-                              icon: "warning",
-                              showCancelButton: true,
-                              confirmButtonColor: "#3085d6",
-                              cancelButtonColor: "#d33",
-                              confirmButtonText: "Ya, hapus!",
-                              cancelButtonText: "Batal",
-                            }).then((result) => {
-                              if (result.isConfirmed) {
-                                const token = localStorage.getItem("token");
-                                fetch(
-                                  `${process.env.NEXT_PUBLIC_API_URL}/api/produk/${order.id}`,
-                                  {
-                                    method: "DELETE",
-                                    headers: {
-                                      Authorization: `Bearer ${token}`,
+                {currentItems.map((order) => {
+                  const total_harga =
+                    Number(order.harga_suplier) * Number(order.stok);
+                  return (
+                    <TableRow key={order.id}>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        {order.kode_produk}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        {order.nama_produk}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        {getNamaKategori(order.kode_kategori)}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        {order.satuan}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        {order.stok}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        Rp. {formatRupiah(order.harga_suplier)}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        Rp. {formatRupiah(order.harga_customer)}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        Rp. {formatRupiah(total_harga)}
+                      </TableCell>
+                      <TableCell className="text-theme-sm px-4 py-3 text-start text-black dark:text-gray-400">
+                        <div className="ml-3 flex">
+                          <button
+                            onClick={() => handleEdit(order)}
+                            className=""
+                          >
+                            <PencilIcon />
+                          </button>
+                          <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
+                          <button
+                            className={"cursor-pointer text-red-800"}
+                            onClick={() => {
+                              Swal.fire({
+                                title: `Apakah Anda yakin Ingin Menghapus ${order.nama_produk}?`,
+                                text: "Data yang dihapus tidak dapat dikembalikan!",
+                                icon: "warning",
+                                showCancelButton: true,
+                                confirmButtonColor: "#3085d6",
+                                cancelButtonColor: "#d33",
+                                confirmButtonText: "Ya, hapus!",
+                                cancelButtonText: "Batal",
+                              }).then((result) => {
+                                if (result.isConfirmed) {
+                                  const token = localStorage.getItem("token");
+                                  fetch(
+                                    `${process.env.NEXT_PUBLIC_API_URL}/api/produk/${order.id}`,
+                                    {
+                                      method: "DELETE",
+                                      headers: {
+                                        Authorization: `Bearer ${token}`,
+                                      },
                                     },
-                                  },
-                                )
-                                  .then((response) => {
-                                    if (
-                                      response.status === 200 ||
-                                      response.status === 201
-                                    ) {
-                                      // Jika penghapusan berhasil, refresh data
-                                      setData((prevData) =>
-                                        prevData.filter(
-                                          (item) => item.id !== order.id,
-                                        ),
+                                  )
+                                    .then((response) => {
+                                      if (
+                                        response.status === 200 ||
+                                        response.status === 201
+                                      ) {
+                                        // Jika penghapusan berhasil, refresh data
+                                        setData((prevData) =>
+                                          prevData.filter(
+                                            (item) => item.id !== order.id,
+                                          ),
+                                        );
+                                        Swal.fire(
+                                          "Dihapus!",
+                                          "Data berhasil dihapus.",
+                                          "success",
+                                        );
+                                      } else {
+                                        Swal.fire(
+                                          "Gagal!",
+                                          "Terjadi kesalahan saat menghapus data.",
+                                          "error",
+                                        );
+                                      }
+                                    })
+                                    .catch((error) => {
+                                      console.error(
+                                        "Error deleting data:",
+                                        error,
                                       );
-                                      Swal.fire(
-                                        "Dihapus!",
-                                        "Data berhasil dihapus.",
-                                        "success",
-                                      );
-                                    } else {
                                       Swal.fire(
                                         "Gagal!",
                                         "Terjadi kesalahan saat menghapus data.",
                                         "error",
                                       );
-                                    }
-                                  })
-                                  .catch((error) => {
-                                    console.error(
-                                      "Error deleting data:",
-                                      error,
-                                    );
-                                    Swal.fire(
-                                      "Gagal!",
-                                      "Terjadi kesalahan saat menghapus data.",
-                                      "error",
-                                    );
-                                  });
-                              }
-                            });
-                          }}
-                        >
-                          <CloseLineIcon />
-                        </button>
-                        <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
-                        <button
-                          onClick={() => handleHistory(order.kode_produk)}
-                          className=""
-                        >
-                          <FileIcon />
-                        </button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                                    });
+                                }
+                              });
+                            }}
+                          >
+                            <CloseLineIcon />
+                          </button>
+                          <span className="mr-[4px] ml-[4px] border border-gray-500"></span>
+                          <button
+                            onClick={() => handleHistory(order.kode_produk)}
+                            className=""
+                          >
+                            <FileIcon />
+                          </button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
         </div>
       </div>
-      <div className="dark:bg-brand-500 mt-5 flex cursor-none items-center self-center rounded-xl bg-white text-black dark:text-white">
+      {/* hitung total item, stok, dan total harga */}
+      <div className="mt-3 flex justify-end gap-x-5">
+        <div className="flex items-center gap-x-2 dark:text-white">
+          <span>Total Produk:</span>
+          <div className="rounded-lg bg-white px-4 py-1">
+            {formatRupiah(totalProduk)}
+          </div>
+        </div>
+        <div className="flex items-center gap-x-2 dark:text-white">
+          <span>Total Stok:</span>{" "}
+          <div className="rounded-lg bg-white px-4 py-1">
+            {formatRupiah(totalStok)}
+          </div>
+        </div>
+        <div className="flex items-center gap-x-2 dark:text-white">
+          <span>Total Harga Beli:</span>{" "}
+          <div className="rounded-lg bg-white px-4 py-1">
+            Rp. {formatRupiah(totalHarga)}
+          </div>
+        </div>
+      </div>
+      <div className="dark:bg-brand-500 mt-8 flex cursor-none items-center self-center rounded-xl bg-white text-black dark:text-white">
         <button
           className="flex h-10 w-12 cursor-pointer items-center justify-center disabled:opacity-50"
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}

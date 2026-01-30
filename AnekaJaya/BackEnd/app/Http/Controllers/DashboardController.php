@@ -36,10 +36,37 @@ class DashboardController extends Controller
             $awal = $request->tanggal_awal;
             $akhir = $request->tanggal_akhir;
 
-            // Penjualan (hanya yang belum dihapus)
-            $penjualanTunai = PembelianTunai::withoutTrashed()
-                ->whereBetween('tanggal', [$awal, $akhir])
-                ->sum('total_harga');
+            // Penjualan Tunai
+            $penjualanTunai = PembelianTunai::whereBetween('tanggal', [$awal, $akhir])->whereNull('deleted_at')->sum('total_harga');
+
+            // 1. Ambil semua item terjual dalam rentang tanggal (lewat relasi PembelianTunai)
+            $itemsTerjual = PembelianTunaiContent::with(['pembelian', 'produk'])
+                ->whereHas('pembelian', function($query) use ($awal, $akhir) {
+                    $query->whereBetween('tanggal', [$awal, $akhir])
+                        ->whereNull('deleted_at');
+                })->get();
+
+            $totalLabaKotor = $itemsTerjual->sum(function($item) {
+                // 1. Ambil Harga Jual yang tersimpan di baris transaksi (Field: harga)
+                $hargaJualReal = $item->harga; 
+                
+                // 2. Ambil Harga Modal dari tabel produk (Field: harga_supplier)
+                $hargaModal = $item->produk->harga_suplier;
+                
+                // 3. Jumlah barang terjual
+                $qty = $item->qty; 
+
+                // 4. Ambil diskon per satu satuan barang
+                $diskonPerUnit = $item->diskon ?? 0;
+                $untungPerUnit = $hargaJualReal - $hargaModal - $diskonPerUnit;
+                $totalLabaBaris = $untungPerUnit * $qty;
+
+                return $totalLabaBaris;
+            });
+
+            $jumlahSeluruhStok = Produk::withoutTrashed()->sum('stok');
+
+            $jumlahItemProduk = Produk::withoutTrashed()->count();
 
             $penjualanKredit = PembelianKredit::withoutTrashed()
                 ->whereBetween('tanggal', [$awal, $akhir])
@@ -56,7 +83,7 @@ class DashboardController extends Controller
                 ->sum('jumlah_bayar');
 
             // Hitung Laba/Rugi
-            $labaRugi = $penjualanTunai + $bayarCus - $beban;
+            $labaRugi = $totalLabaKotor - $beban;
 
             // Statistik Lain
             $jumlahCustomer = Customer::withoutTrashed()->count();
@@ -80,6 +107,7 @@ class DashboardController extends Controller
 
             return response()->json([
                 'periode' => "$awal s/d $akhir",
+                'laba_kotor' => $totalLabaKotor,
                 'laba_rugi' => $labaRugi,
                 'penjualan_tunai' => $penjualanTunai,
                 'penjualan_kredit' => $penjualanKredit,
@@ -88,6 +116,8 @@ class DashboardController extends Controller
                 'supplier' => $jumlahSupplier,
                 'stok_menipis' => $stokMenipis,
                 'stok_habis' => $stokHabis,
+                'total_stok' => $jumlahSeluruhStok,
+                'total_produk' => $jumlahItemProduk,
                 'grafik' => $grafik,
                 'grafik_pengeluaran' => $grafikPengeluaran
             ]);

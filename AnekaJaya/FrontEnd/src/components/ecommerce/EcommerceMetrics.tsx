@@ -13,6 +13,8 @@ interface Order {
   supplier: string;
   stok_menipis: string;
   stok_habis: string;
+  total_stok: string;
+  total_produk: string;
 }
 
 export const EcommerceMetrics = () => {
@@ -28,6 +30,8 @@ export const EcommerceMetrics = () => {
   const [stokMenipis, setStokMenipis] = useState("");
   const [stokHabis, setStokHabis] = useState("");
   const [role, setRole] = useState("");
+  const [totalStok, setTotalStok] = useState(0);
+  const [totalProduk, setTotalProduk] = useState(0);
 
   useEffect(() => {
     setRole(String(localStorage.getItem("role")));
@@ -66,6 +70,8 @@ export const EcommerceMetrics = () => {
           setSupplier(data.supplier);
           setStokMenipis(data.stok_menipis);
           setStokHabis(data.stok_habis);
+          setTotalStok(Number(data.total_stok));
+          setTotalProduk(Number(data.total_produk));
         })
         .catch((error) => console.error("Error fetching data:", error));
     }
@@ -194,10 +200,44 @@ export const EcommerceMetrics = () => {
         <div className="mt-5 flex items-end justify-between">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
+              Jumlah Item
+            </span>
+            <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
+              {formatRupiah(totalProduk)}
+            </h4>
+          </div>
+        </div>
+      </div>
+      {/* <!-- Metric Item End --> */}
+      {/* <!-- Metric Item Start --> */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
+          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+        </div>
+        <div className="mt-5 flex items-end justify-between">
+          <div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Jumlah Seluruh Stok
+            </span>
+            <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
+              {formatRupiah(totalStok)}
+            </h4>
+          </div>
+        </div>
+      </div>
+      {/* <!-- Metric Item End --> */}
+      {/* <!-- Metric Item Start --> */}
+      <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
+          <BoxIconLine className="text-gray-800 dark:text-white/90" />
+        </div>
+        <div className="mt-5 flex items-end justify-between">
+          <div>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               Stok Menipis kurang dari 5
             </span>
             <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
-              {stokMenipis}
+              {formatRupiah(stokMenipis)}
             </h4>
           </div>
         </div>
