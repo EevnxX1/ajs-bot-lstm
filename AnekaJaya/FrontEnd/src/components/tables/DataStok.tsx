@@ -1170,20 +1170,20 @@ export default function DataStok() {
         </div>
       </div>
       {/* hitung total item, stok, dan total harga */}
-      <div className="mt-3 flex justify-end gap-x-5">
-        <div className="flex items-center gap-x-2 dark:text-white">
+      <div className="mt-3 flex justify-end gap-x-5 max-[500px]:flex-col max-[500px]:items-end max-[500px]:gap-y-2">
+        <div className="flex items-center gap-x-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:gap-y-1 max-[500px]:flex-row max-[500px]:items-center dark:text-white">
           <span>Total Produk:</span>
           <div className="rounded-lg bg-white px-4 py-1">
             {formatRupiah(totalProduk)}
           </div>
         </div>
-        <div className="flex items-center gap-x-2 dark:text-white">
+        <div className="flex items-center gap-x-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:gap-y-1 max-[500px]:flex-row max-[500px]:items-center dark:text-white">
           <span>Total Stok:</span>{" "}
           <div className="rounded-lg bg-white px-4 py-1">
             {formatRupiah(totalStok)}
           </div>
         </div>
-        <div className="flex items-center gap-x-2 dark:text-white">
+        <div className="flex items-center gap-x-2 max-[768px]:flex-col max-[768px]:items-start max-[768px]:gap-y-1 max-[500px]:flex-row max-[500px]:items-center dark:text-white">
           <span>Total Harga Beli:</span>{" "}
           <div className="rounded-lg bg-white px-4 py-1">
             Rp. {formatRupiah(totalHarga)}
