@@ -80,10 +80,12 @@ class PembelianTunaiController extends Controller
                 ], 404);
             }
 
-            if ($produk->stok < $item['qty']) {
-                return response()->json([
-                    'message' => "Stok produk {$produk->nama_produk} tidak mencukupi"
-                ], 400);
+            if ($produk->nama_produk != 'JASA SENAR') {
+                if ($produk->stok < $item['qty']) {
+                    return response()->json([
+                        'message' => "Stok produk {$produk->nama_produk} tidak mencukupi"
+                    ], 400);
+                }
             }
 
             // $harga = $produk->harga_customer ?? 0;
@@ -124,7 +126,9 @@ class PembelianTunaiController extends Controller
                     'diskon' => $item['diskon'] ?? 0,
                 ]);
 
-                $produkMap[$item['kode_produk']]->decrement('stok', $item['qty']);
+                if ($produkMap[$item['kode_produk']]->nama_produk != 'JASA SENAR') {
+                    $produkMap[$item['kode_produk']]->decrement('stok', $item['qty']);
+                }
                 catatKartuStok($item['kode_produk'], $item['qty'], 'Stok keluar dari penjualan tunai', $kodePembelian);
             }
 
