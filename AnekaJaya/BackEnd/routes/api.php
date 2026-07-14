@@ -17,6 +17,7 @@ use App\Http\Controllers\PembelianKreditController;
 use App\Http\Controllers\PembelianSupplierController;
 use App\Http\Controllers\PembayaranHutangCustomerController;
 use App\Http\Controllers\PembayaranHutangSupplierController;
+use App\Http\Controllers\ChatbotController;
 
 //  Auth routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -27,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::get('/data-user', [AuthController::class, 'index']);
+    // Chatbot
+    Route::post('/chatbot/chat', [ChatbotController::class, 'handleChat']);
     // buat akun baru
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/user/{id}', [AuthController::class, 'show']);

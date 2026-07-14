@@ -15,6 +15,7 @@ class PembelianTunaiContent extends Model
         'kode_pembelian_content',
         'kode_pembelian',
         'kode_produk',
+        'harga',
         'qty',
         'diskon',
     ];
