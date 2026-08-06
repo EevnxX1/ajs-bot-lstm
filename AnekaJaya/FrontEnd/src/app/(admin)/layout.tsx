@@ -3,6 +3,7 @@
 import { useSidebar } from "@/context/SidebarContext";
 import AppHeader from "@/layout/AppHeader";
 import AppSidebar from "@/layout/AppSidebar";
+import ChatbotMsg from "@/layout/ChatbotMsg";
 import Backdrop from "@/layout/Backdrop";
 import React from "react";
 
@@ -22,6 +23,8 @@ export default function AdminLayout({
 
   return (
     <div className="min-h-screen xl:flex">
+      {/* tampilan icon tanya chatbot */}
+      <ChatbotMsg />
       {/* Sidebar and Backdrop */}
       <AppSidebar />
       <Backdrop />
