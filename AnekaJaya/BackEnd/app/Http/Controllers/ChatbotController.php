@@ -13,106 +13,8 @@ use App\Models\PembayaranHutangSupplier;
 use App\Models\ReturCustomerContent;
 use App\Models\ReturSupplierContent;
 
-// class ChatbotController extends Controller
-// {
-//     // Fungsi untuk mencari data di database
-//     private function getProdukData($searchKriteria) {
-//         if (empty($searchKriteria) || $searchKriteria == 'NULL') return null;
-//         return Produk::where('nama_produk', 'like', "%{$searchKriteria}%")
-//                     ->orWhere('kode_produk', 'like', "%{$searchKriteria}%")
-//                     ->orWhere('stok', 'like', "%{$searchKriteria}%")
-//                     ->orWhereHas('kategori', function($query) use ($searchKriteria) {
-//                         $query->where('nama_kategori', 'like', "%{$searchKriteria}%");
-//                     })
-//                     ->limit(10) // Batasi agar tidak overload token
-//                     ->get();
-//     }
-
-//     // Fungsi pembantu untuk memanggil API Gemini
-//     private function callGemini($payload, $modelName = null) {
-//         $apiKey = env('GEMINI_API_KEY');
-//         $model = $modelName ?? env('GEMINI_MODEL');
-//         $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
-        
-//         return \Illuminate\Support\Facades\Http::post($url, $payload);
-//     }
-//   public function handleChat(Request $request)
-//     {
-//         $userMessage = $request->input('message');
-//         $history = $request->input('history', []);
-
-//         // --- LANGKAH 1: EKSTRAKSI NIAT (Intent Extraction) ---
-//         // Kita minta Gemini menentukan apa yang harus dicari di database
-//         $intentPayload = [
-//             "contents" => [
-//                 ["role" => "user", "parts" => [["text" => 
-//                     "Ekstrak satu kata benda kunci (nama produk/kategori) dari kalimat ini: '$userMessage'. 
-//                     Tapi jika user meminta informasi beberapa produk dengan menyebutkan stok, ekstrak nama produk yang dimaksud.
-//                     Jika tidak mencari produk, balas hanya dengan 'NULL'."
-//                 ]]]
-//             ],
-//             "generationConfig" => ["temperature" => 0]
-//         ];
-
-//         $intentResponse = $this->callGemini($intentPayload);
-//         $searchKriteria = trim($intentResponse->json()['candidates'][0]['content']['parts'][0]['text'] ?? 'NULL');
-
-//         // --- LANGKAH 2: AMBIL DATA DATABASE ---
-//         $dbData = "";
-//         if ($searchKriteria !== 'NULL') {
-//             $produk = $this->getProdukData($searchKriteria);
-//             if ($produk && $produk->count() > 0) {
-//                 $dbData = "Data Terkini dari Database Toko:\n" . $produk->toJson();
-//             } else {
-//                 $dbData = "Sistem melaporkan: Produk '$searchKriteria' tidak ditemukan di database.";
-//             }
-//         }
-
-//         // --- LANGKAH 3: JAWABAN FINAL (Grounding) ---
-//         $finalPayload = [
-//             "contents" => array_merge($history, [
-//                 ["role" => "user", "parts" => [["text" => $userMessage]]]
-//             ]),
-//             "systemInstruction" => [
-//                 "parts" => [
-//                     ["text" => "Kamu adalah AJS-Bot, asisten cerdas Toko Aneka Jaya Sport di Cirebon. 
-                    
-//                     KONTEKS DATA DATABASE:
-//                     $dbData
-                    
-//                     ATURAN:
-//                     1. Jika ada data database di atas, gunakan sebagai referensi utama.
-//                     2. Jika data kosong, katakan produk tidak tersedia di sistem.
-//                     3. Jangan mengarang angka stok atau harga."]
-//                 ]
-//             ],
-//             "generationConfig" => ["temperature" => 0.1]
-//         ];
-
-//         try {
-//             $response = $this->callGemini($finalPayload, 'gemini-2.5-flash');
-//             return response()->json($response->json());
-//         } catch (\Exception $e) {
-//             return response()->json(['error' => $e->getMessage()], 500);
-//         }
-//     }
-// }
-
 class ChatbotController extends Controller
 {
-    // Fungsi pencarian produk milikmu (tetap dipertahankan)
-    private function getProdukData($searchKriteria) {
-        if (empty($searchKriteria) || $searchKriteria == 'NULL') return null;
-        return Produk::where('nama_produk', 'like', "%{$searchKriteria}%")
-                    ->orWhere('kode_produk', 'like', "%{$searchKriteria}%")
-                    ->orWhere('stok', 'like', "%{$searchKriteria}%")
-                    ->orWhereHas('kategori', function($query) use ($searchKriteria) {
-                        $query->where('nama_kategori', 'like', "%{$searchKriteria}%");
-                    })
-                    ->limit(10)
-                    ->get();
-    }
-
     // Fungsi pembantu API Gemini milikmu (tetap dipertahankan)
     private function callGemini($payload, $modelName = null) {
         $apiKey = env('GEMINI_API_KEY');
@@ -121,17 +23,6 @@ class ChatbotController extends Controller
         
         return Http::post($url, $payload);
     }
-
-    // --- FUNGSI BARU: Mengambil histori omset bulanan untuk LSTM ---
-    // private function getHistoriOmsetBulanan() {
-    //     // Mengambil total harga dari PembelianTunai dikelompokkan per bulan selama 12 bulan terakhir
-    //     // Sesuaikan dengan nama kolom tabel kamu (misal: 'tanggal' dan 'total_harga')
-    //     return PembelianTunai::selectRaw("DATE_FORMAT(tanggal, '%Y-%m') as bulan, SUM(total_harga) as total_omset")
-    //         ->groupBy('bulan')
-    //         ->orderBy('bulan', 'asc')
-    //         ->take(12)
-    //         ->get();
-    // }
 
     public function handleChat(Request $request)
     {
@@ -159,53 +50,6 @@ class ChatbotController extends Controller
 
         // PONDASI DATA GROUNDING
         $contextData = "";
-
-        // _______________________________________________________________________________________________________
-        // --- LANGKAH 2: PERCABANGAN LOGIKA DATA (Hybrid System) ---
-        // if ($botIntent === 'PREDIKSI') {
-            
-        //     // 2A. Tarik data riil omset bulanan dari DB
-        //     $historiOmset = $this->getHistoriOmsetBulanan();
-            
-        //     try {
-        //         // 2B. OPER DATA KE PYTHON LSTM (Nanti FastAPI kita pasang di port 8000)
-        //         $pythonResponse = Http::post('http://127.0.0.1:8000/predict', [
-        //             'sales_data' => $historiOmset
-        //         ]);
-                
-        //         $hasilLstm = $pythonResponse->json();
-        //         $contextData = "Hasil Perhitungan Akurat Model AI LSTM:\n" . json_encode($hasilLstm);
-                
-        //     } catch (\Exception $e) {
-        //         $contextData = "Sistem Error: Gagal terhubung ke engine LSTM Python. Gunakan data histori ini saja untuk analisa manual:\n" . $historiOmset->toJson();
-        //     }
-
-        // } elseif ($botIntent === 'STOK_PRODUK') {
-            
-        //     // Logika pencarian produk bawaan asli kodemu
-        //     $searchPayload = [
-        //         "contents" => [
-        //             ["role" => "user", "parts" => [["text" => "Ekstrak satu kata benda kunci (nama produk/kategori) dari kalimat ini: '$userMessage'. Jika tidak ada, balas 'NULL'."]]]
-        //         ],
-        //         "generationConfig" => ["temperature" => 0]
-        //     ];
-        //     $searchResponse = $this->callGemini($searchPayload, 'gemini-2.5-flash');
-        //     $searchKriteria = trim($searchResponse->json()['candidates'][0]['content']['parts'][0]['text'] ?? 'NULL');
-
-        //     if ($searchKriteria !== 'NULL') {
-        //         $produk = $this->getProdukData($searchKriteria);
-        //         if ($produk && $produk->count() > 0) {
-        //             $contextData = "Data Terkini dari Database Stok Toko:\n" . $produk->toJson();
-        //         } else {
-        //             $contextData = "Sistem melaporkan: Produk '$searchKriteria' tidak ditemukan di database.";
-        //         }
-        //     }
-            
-        // } else {
-        //     $contextData = "Mode Konsultasi Umum. Jawab dengan ramah dan solutif seputar toko Aneka Jaya Sport.";
-        // }
-        
-        // _______________________________________________________________________________________________________
 
         // --- LANGKAH 2: PERCABANGAN LOGIKA DATA (Hybrid System) ---
         if ($botIntent === 'PREDIKSI') {
@@ -292,8 +136,8 @@ class ChatbotController extends Controller
         ];
 
         try {
-            // Kita pakai model gemini-2.5-flash seperti standar kodemu
-            $response = $this->callGemini($finalPayload, 'gemini-2.5-flash');
+            // Kita pakai model gemini-3-flash seperti standar kodemu
+            $response = $this->callGemini($finalPayload);
             return response()->json($response->json());
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
