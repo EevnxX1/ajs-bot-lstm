@@ -23,9 +23,9 @@ export const EcommerceMetrics = () => {
   // state untuk data yang di ambil dari api
   const [labaRugi, setLabaRugi] = useState("");
   const [penjualanTunai, setPenjualanTunai] = useState("");
-  const [penjualanKredit, setPenjualanKredit] = useState("");
+  // const [penjualanKredit, setPenjualanKredit] = useState("");
   const [pengeluaran, setPengeluaran] = useState("");
-  const [customer, setCustomer] = useState("");
+  // const [customer, setCustomer] = useState("");
   const [supplier, setSupplier] = useState("");
   const [stokMenipis, setStokMenipis] = useState("");
   const [stokHabis, setStokHabis] = useState("");
@@ -64,9 +64,9 @@ export const EcommerceMetrics = () => {
         .then((data: Order) => {
           setLabaRugi(data.laba_rugi);
           setPenjualanTunai(data.penjualan_tunai);
-          setPenjualanKredit(data.penjualan_kredit);
+          // setPenjualanKredit(data.penjualan_kredit);
           setPengeluaran(data.pengeluaran);
-          setCustomer(data.customer);
+          // setCustomer(data.customer);
           setSupplier(data.supplier);
           setStokMenipis(data.stok_menipis);
           setStokHabis(data.stok_habis);
@@ -115,7 +115,7 @@ export const EcommerceMetrics = () => {
         <div className="mt-5 flex items-end justify-between">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Penjualan Cash
+              Total Penjualan
             </span>
             <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
               Rp. {formatRupiah(penjualanTunai)}
@@ -125,7 +125,7 @@ export const EcommerceMetrics = () => {
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      {/* <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
           <DollarLineIcon className="text-gray-800 dark:text-white/90" />
         </div>
@@ -139,7 +139,7 @@ export const EcommerceMetrics = () => {
             </h4>
           </div>
         </div>
-      </div>
+      </div> */}
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -149,7 +149,7 @@ export const EcommerceMetrics = () => {
         <div className="mt-5 flex items-end justify-between">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Pengeluaran
+              Total Pengeluaran
             </span>
             <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
               Rp. {formatRupiah(pengeluaran)}
@@ -159,7 +159,7 @@ export const EcommerceMetrics = () => {
       </div>
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
-      <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
+      {/* <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
           <GroupIcon className="size-6 text-gray-800 dark:text-white/90" />
         </div>
@@ -173,7 +173,7 @@ export const EcommerceMetrics = () => {
             </h4>
           </div>
         </div>
-      </div>
+      </div> */}
       {/* <!-- Metric Item End --> */}
       {/* <!-- Metric Item Start --> */}
       <div className="rounded-2xl border border-gray-200 bg-white p-5 md:p-6 dark:border-gray-800 dark:bg-white/[0.03]">
@@ -183,7 +183,7 @@ export const EcommerceMetrics = () => {
         <div className="mt-5 flex items-end justify-between">
           <div>
             <span className="text-sm text-gray-500 dark:text-gray-400">
-              Supplier
+              Vendor/Supplier
             </span>
             <h4 className="text-title-sm mt-2 font-bold text-gray-800 dark:text-white/90">
               {supplier}

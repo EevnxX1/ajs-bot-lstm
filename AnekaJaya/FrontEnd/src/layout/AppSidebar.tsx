@@ -37,53 +37,61 @@ const AppSidebar: React.FC = () => {
           },
           {
             icon: <GridIcon />,
-            name: "Penjualan Cash",
+            name: "Data Transaksi",
             subItems: [
-              { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
+              { name: "Kelola Transaksi", path: "/penjualan_cash", pro: false },
               {
-                name: "Data Penjualan",
+                name: "Laporan Data Transaksi",
                 path: "/penjualan_cash/laporan",
                 pro: false,
               },
             ],
           },
+          // {
+          //   icon: <GridIcon />,
+          //   name: "Penjualan Kredit",
+          //   subItems: [
+          //     { name: "Kelola Transaksi", path: "/pembelian_kredit", pro: false },
+          //     {
+          //       name: "Data Penjualan",
+          //       path: "/pembelian_kredit/laporan",
+          //       pro: false,
+          //     },
+          //     {
+          //       name: "Retur Penjualan",
+          //       path: "/pembelian_kredit/retur",
+          //       pro: false,
+          //     },
+          //   ],
+          // },
           {
             icon: <GridIcon />,
-            name: "Penjualan Kredit",
+            name: "Data Kelola Stok Barang",
             subItems: [
-              { name: "Menu Kasir", path: "/pembelian_kredit", pro: false },
+              { name: "Kelola Stok Barang", path: "/pembelian", pro: false },
               {
-                name: "Data Penjualan",
-                path: "/pembelian_kredit/laporan",
-                pro: false,
-              },
-              {
-                name: "Retur Penjualan",
-                path: "/pembelian_kredit/retur",
-                pro: false,
-              },
-            ],
-          },
-          {
-            icon: <GridIcon />,
-            name: "Pembelian Supplier",
-            subItems: [
-              { name: "Pembelian", path: "/pembelian", pro: false },
-              {
-                name: "Data Pembelian",
+                name: "Laporan Data Stok Barang",
                 path: "/pembelian/laporan",
                 pro: false,
               },
-              { name: "Retur Pembelian", path: "/pembelian/retur", pro: false },
+              {
+                name: "Retur Stok Barang",
+                path: "/pembelian/retur",
+                pro: false,
+              },
             ],
           },
           {
             icon: <GridIcon />,
-            name: "Pengeluaran Lain",
+            name: "Data Operasional Toko",
             subItems: [
-              { name: "Biaya", path: "/pengeluaran", pro: false },
               {
-                name: "Data Pengeluaran",
+                name: "Kelola Operasional Toko",
+                path: "/pengeluaran",
+                pro: false,
+              },
+              {
+                name: "Laporan Data Operasional Toko",
                 path: "/pengeluaran/info",
                 pro: false,
               },
@@ -91,22 +99,22 @@ const AppSidebar: React.FC = () => {
           },
           {
             icon: <FolderIcon />,
-            name: "Stok",
+            name: "Data Barang",
             path: "/stok",
           },
+          // {
+          //   icon: <GroupIcon />,
+          //   name: "Customer",
+          //   path: "/customer",
+          // },
           {
             icon: <GroupIcon />,
-            name: "Customer",
-            path: "/customer",
-          },
-          {
-            icon: <GroupIcon />,
-            name: "Supplier",
+            name: "Vendor",
             path: "/supplier",
           },
           {
             icon: <GroupIcon />,
-            name: "Data Kasir",
+            name: "Data User",
             path: "/kasir",
           },
         ]
@@ -118,11 +126,11 @@ const AppSidebar: React.FC = () => {
           },
           {
             icon: <GridIcon />,
-            name: "Penjualan Cash",
+            name: "Data Transaksi",
             subItems: [
-              { name: "Menu Kasir", path: "/penjualan_cash", pro: false },
+              { name: "Kelola Transaksi", path: "/penjualan_cash", pro: false },
               {
-                name: "Data Penjualan",
+                name: "Laporan Data Transaksi",
                 path: "/penjualan_cash/laporan",
                 pro: false,
               },
